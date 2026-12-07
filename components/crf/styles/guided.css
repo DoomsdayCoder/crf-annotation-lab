@@ -1,0 +1,62 @@
+/* Guided (fill-in-the-blanks) mode: the locked boxes layer on a CRF page and the box list in the
+   instructions pane. Box fill / text colour / weight / border style come from the data (the MSG
+   style the server assigned); the black border is a document colour like the --crf-* variables.
+   Status colours use tokens. */
+
+.crf-trainer .guided-layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+
+.crf-trainer .guided-box {
+  position: absolute; pointer-events: auto; box-sizing: border-box;
+  border: 1px solid rgb(0 0 0); padding: 0 4px; line-height: 1.25;
+  font-family: var(--crf-font, Arial, sans-serif);
+}
+.crf-trainer .guided-box__input {
+  display: block; width: 100%; height: 100%; padding: 0; border: 0; outline: 0;
+  background: transparent; color: inherit; font: inherit; line-height: 1.25;
+}
+.crf-trainer .guided-box__input::placeholder { color: rgb(0 0 0 / 40%); font-weight: 400; font-style: italic; }
+.crf-trainer .guided-box.has-status { padding-right: 17px; }
+.crf-trainer .guided-box:focus-within { outline: 2px solid var(--ring); outline-offset: 1px; z-index: 1; }
+.crf-trainer .guided-box__num {
+  position: absolute; left: -7px; top: -8px;
+  min-width: 14px; height: 14px; padding: 0 3px; border-radius: 7px;
+  background: var(--secondary, #333); color: var(--secondary-foreground, #fff);
+  font: 600 9px/14px var(--font-sans); text-align: center; pointer-events: none;
+}
+.crf-trainer .guided-box__status {
+  position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 7px; pointer-events: none;
+  font: 700 10px/14px var(--font-sans); text-align: center; color: #fff;
+}
+
+.crf-trainer .guided-box.is-correct { outline: 2px solid var(--success, oklch(0.65 0.17 150)); outline-offset: 1px; }
+.crf-trainer .guided-box.is-partial, .crf-trainer .guided-box.is-format { outline: 2px solid var(--warning); outline-offset: 1px; }
+.crf-trainer .guided-box.is-wrong { outline: 2px solid var(--destructive); outline-offset: 1px; }
+.crf-trainer .guided-box.is-empty { outline: 2px dashed var(--destructive); outline-offset: 1px; }
+.crf-trainer .guided-box.is-correct .guided-box__status { background: var(--success, oklch(0.55 0.17 150)); }
+.crf-trainer .guided-box.is-partial .guided-box__status, .crf-trainer .guided-box.is-format .guided-box__status { background: var(--warning); color: #000; }
+.crf-trainer .guided-box.is-wrong .guided-box__status, .crf-trainer .guided-box.is-empty .guided-box__status { background: var(--destructive); }
+.crf-trainer .guided-box.is-unchecked .guided-box__status { background: var(--muted-foreground); }
+
+.crf-trainer .guided-list { display: flex; flex-direction: column; gap: 2px; font-size: 0.8125rem; }
+.crf-trainer .guided-list__item {
+  display: flex; width: 100%; align-items: center; gap: 0.5rem; padding: 0.25rem 0.4rem;
+  border-radius: var(--radius-sm); text-align: left;
+}
+.crf-trainer .guided-list__item:hover { background: var(--muted); }
+.crf-trainer .guided-list__num {
+  min-width: 1.4rem; height: 1.15rem; border-radius: 0.6rem; background: var(--secondary);
+  color: var(--secondary-foreground); font: 600 10px/1.15rem var(--font-sans); text-align: center;
+}
+.crf-trainer .guided-list__label { flex: 1; }
+.crf-trainer .guided-list__status { font-weight: 700; }
+.crf-trainer .guided-list__item.is-correct .guided-list__status { color: var(--success, oklch(0.7 0.17 150)); }
+.crf-trainer .guided-list__item.is-partial .guided-list__status,
+.crf-trainer .guided-list__item.is-format .guided-list__status { color: var(--warning); }
+.crf-trainer .guided-list__item.is-wrong .guided-list__status,
+.crf-trainer .guided-list__item.is-empty .guided-list__status { color: var(--destructive); }
+.crf-trainer .guided-list__item.is-unchecked .guided-list__status { color: var(--muted-foreground); }
+
+@media print {
+  .crf-trainer .guided-box__num, .crf-trainer .guided-box__status { display: none !important; }
+  .crf-trainer .guided-box { outline: 0 !important; }
+}

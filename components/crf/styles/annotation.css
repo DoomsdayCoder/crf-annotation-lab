@@ -1,0 +1,50 @@
+/* Annotation layer, plus the print-time hide for the React toolbar's root. Annotation fill / text
+   colours come from the data (style.fill etc.); the black border is a document colour like the
+   --crf-* paper variables. UI chrome uses tokens. */
+
+.crf-trainer .page.is-armed, .crf-trainer .page.is-armed * { cursor: crosshair; }
+
+.crf-trainer .ann-layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+.crf-trainer .ann-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.crf-trainer .ann-line { stroke: var(--primary-hover); stroke-width: 1.25; fill: none; }
+.crf-trainer .ann-line--nearest { stroke-dasharray: 2 3; opacity: 0.55; }
+.crf-trainer .ann-line--drag { stroke-dasharray: 4 3; stroke: var(--warning); stroke-width: 1.5; }
+.crf-trainer .ann-dot { fill: var(--primary-hover); }
+
+.crf-trainer .ann {
+  position: absolute; pointer-events: auto; box-sizing: border-box; user-select: none; touch-action: none;
+  border: 1px solid rgb(0 0 0); padding: 1px 4px; line-height: 1.25; font-family: var(--crf-font, Arial, sans-serif);
+  cursor: move;
+}
+.crf-trainer .ann__text { width: 100%; height: 100%; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+.crf-trainer .ann__input { width: 100%; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
+.crf-trainer .ann.is-selected { outline: 2px solid var(--ring); outline-offset: 1px; }
+.crf-trainer .ann.is-dragging { opacity: 0.85; }
+.crf-trainer .ann.is-unanchored { outline: 2px dashed var(--destructive); outline-offset: 1px; }
+
+.crf-trainer .ann__leader, .crf-trainer .ann__resize { display: none; position: absolute; }
+.crf-trainer .ann.is-selected .ann__leader, .crf-trainer .ann.is-selected .ann__resize, .crf-trainer .ann:hover .ann__leader { display: block; }
+.crf-trainer .ann__leader {
+  right: -14px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
+  background: var(--warning); border: 1px solid var(--foreground); cursor: crosshair;
+}
+.crf-trainer .ann__resize { right: -5px; bottom: -5px; width: 9px; height: 9px; background: var(--ring); cursor: nwse-resize; }
+
+.crf-trainer .ann-chooser {
+  position: absolute; z-index: 20; pointer-events: auto; min-width: 12rem; max-width: 22rem;
+  display: flex; flex-direction: column; gap: 2px; padding: 0.35rem;
+  background: var(--popover); color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px oklch(0 0 0 / 40%); font: 500 12px/1.3 var(--font-sans);
+}
+.crf-trainer .ann-chooser__title { padding: 0.15rem 0.35rem; color: var(--muted-foreground); font-size: 11px; }
+.crf-trainer .ann-chooser button { padding: 0.3rem 0.5rem; border-radius: var(--radius-sm); text-align: left; }
+.crf-trainer .ann-chooser button:hover { background: var(--primary); color: var(--primary-foreground); }
+
+/* Leader-drag target and the anchor of the selected annotation */
+.crf-trainer .page .is-target { outline: 2px solid var(--warning); outline-offset: -2px; background: color-mix(in oklch, var(--warning) 25%, transparent); }
+.crf-trainer .page .is-anchor-of-selected { outline: 2px solid var(--primary-hover); outline-offset: -2px; }
+
+@media print {
+  .crf-trainer [data-slot="crf-toolbar"], .crf-trainer .ann__leader, .crf-trainer .ann__resize, .crf-trainer .ann-chooser { display: none !important; }
+  .crf-trainer .ann.is-selected, .crf-trainer .ann.is-unanchored { outline: 0; }
+}

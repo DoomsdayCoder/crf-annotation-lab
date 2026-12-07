@@ -1,0 +1,66 @@
+/* App shell: sidebar + scrolling page viewport. Uses tokens only. */
+
+
+.crf-trainer .sidebar {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--card); border-right: 1px solid var(--border);
+}
+.crf-trainer .sidebar__brand {
+  padding: 1rem; border-bottom: 1px solid var(--border);
+  font-weight: 700; font-size: 0.9375rem; letter-spacing: -0.01em;
+}
+.crf-trainer .nav { flex: 1; overflow-y: auto; padding: 0.5rem 0.5rem 1.5rem; }
+.crf-trainer .nav__group {
+  margin: 1rem 0.5rem 0.25rem; font-size: 0.6875rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground);
+}
+.crf-trainer .nav__link {
+  display: flex; gap: 0.5rem; align-items: baseline;
+  padding: 0.3rem 0.5rem; border-radius: var(--radius-md);
+  font-size: 0.8125rem; line-height: 1.35; color: var(--muted-foreground);
+}
+.crf-trainer .nav__link:hover { background: var(--muted); color: var(--foreground); }
+.crf-trainer .nav__link.is-active { background: var(--primary); color: var(--primary-foreground); }
+.crf-trainer .nav__num { flex: none; width: 1.4rem; text-align: right; font-family: var(--font-mono); font-size: 0.75rem; opacity: 0.7; }
+.crf-trainer .nav__pilot { color: var(--success); }
+
+.crf-trainer .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.crf-trainer .pager {
+  display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+  padding: 0.5rem; border-bottom: 1px solid var(--border); background: var(--card);
+}
+.crf-trainer .pager .btn { height: 2rem; padding-inline: 0.75rem; font-size: 0.8125rem; }
+.crf-trainer .pager__pos { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted-foreground); }
+
+.crf-trainer .viewport { flex: 1; background: var(--muted); }
+/* Keeps both ScrollArea bars (vertical, a Root sibling; horizontal, a
+   Viewport child) above the annotation layer (z-index 10) and below the
+   report slide-over (z-index 30) -- 06.1.1 D-02. */
+.crf-trainer .viewport [data-slot="scroll-area-scrollbar"] { z-index: 20; }
+.crf-trainer .load-error { max-width: 40rem; margin: 3rem auto; color: var(--destructive); }
+
+/* ?debug=1 overlay (drawn by js/ui/debug.js inside .page) */
+.crf-trainer .dbg { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.crf-trainer .dbg__box { position: absolute; outline: 1px solid var(--primary-hover); }
+.crf-trainer .dbg__box--opt { outline-color: var(--warning); }
+.crf-trainer .dbg__box--col { outline-color: var(--success); }
+.crf-trainer .dbg__box--hdr { outline-color: var(--destructive); }
+.crf-trainer .dbg__tag {
+  position: absolute; left: 0; top: -0.5rem; padding: 0 0.15rem;
+  font: 500 7px/1.3 var(--font-mono); white-space: nowrap;
+  background: var(--card); color: var(--foreground);
+}
+.crf-trainer .dbg__box--field .dbg__tag { left: auto; right: 100%; top: 0; margin-right: 0.25rem; }
+
+@media print {
+  .crf-trainer .sidebar, .crf-trainer .pager { display: none; }
+  .crf-trainer .viewport { overflow: visible; padding: 0; background: none; }
+  /* Keeps 06.1's print rule effective once .viewport is a ScrollArea Root
+     (06.1.1 D-02): Base UI's inner Viewport sets an inline overflow: scroll
+     that only !important can beat, custom scrollbar thumbs must not print,
+     and the padding that used to live on .viewport now lives on the inner
+     p-6 div. */
+  .crf-trainer .viewport [data-slot="scroll-area-viewport"] { overflow: visible !important; }
+  .crf-trainer .viewport [data-slot="scroll-area-scrollbar"] { display: none; }
+  .crf-trainer .viewport [data-slot="scroll-area-content"] > div { padding: 0; }
+}

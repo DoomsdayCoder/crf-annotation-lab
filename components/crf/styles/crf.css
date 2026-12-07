@@ -1,0 +1,99 @@
+/* CRF page look. The page simulates printed paper, so it stays light in both app themes.
+   These --crf-* values are the one deliberate exception to "no hardcoded colors": they are
+   document colors, not UI colors, and must not follow the dark/light theme. */
+
+.crf-trainer .page {
+  --crf-paper: #fff;
+  --crf-ink: #111;
+  --crf-muted: #555;
+  --crf-rule: #222;
+  --crf-hair: #bbb;
+  --crf-fill: #ededed; /* DERIVED grey boxes (Word fill EDEDED) */
+  --crf-head: #dce6f1; /* header band, section rows, table headers (Word fill DCE6F1) */
+  --crf-new: #fff2cc;  /* new forms on the schedule (Word fill FFF2CC) */
+  --crf-gutter: oklch(0.96 0.004 320);
+  --crf-font: Arial, "Liberation Sans", Helvetica, sans-serif; /* the Word CRF is Arial */
+
+  position: relative;
+  display: grid; grid-template-columns: 160px 960px 220px; /* left gutter, content, right gutter */
+  width: 1340px; min-height: 816px; /* landscape Letter: 11 x 8.5 in */ margin: 0 auto 2rem;
+  background: var(--crf-gutter); color: var(--crf-ink);
+  font: 400 13px/1.35 var(--crf-font);
+  box-shadow: 0 1px 3px oklch(0 0 0 / 30%);
+}
+.crf-trainer .page--plain { display: block; width: 960px; background: var(--crf-paper); }
+.crf-trainer .page__gutter { min-height: 100%; }
+.crf-trainer .page__gutter--left { border-right: 1px dashed var(--crf-hair); }
+.crf-trainer .page__gutter--right { border-left: 1px dashed var(--crf-hair); }
+.crf-trainer .page__content { background: var(--crf-paper); padding: 24px 40px 32px; }
+.crf-trainer .crf-running { display: flex; justify-content: space-between; gap: 1rem; font-size: 10px; color: var(--crf-muted); }
+.crf-trainer .crf-running--head { padding-bottom: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--crf-hair); }
+.crf-trainer .crf-running--foot { margin-top: 28px; padding-top: 6px; border-top: 1px solid var(--crf-hair); }
+
+.crf-trainer .crf-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+.crf-trainer .crf-cover__kicker { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
+.crf-trainer .crf-cover__title { font-size: 22px; line-height: 1.25; font-weight: 700; margin: 8px 0; }
+.crf-trainer .crf-h2 { font-size: 15px; font-weight: 700; margin: 24px 0 8px; }
+.crf-trainer .crf-list { padding-left: 1.25rem; }
+.crf-trainer .crf-list li { margin-bottom: 6px; }
+.crf-trainer .crf-instructions, .crf-trainer .crf-note { font-style: italic; color: var(--crf-muted); margin: 10px 0; }
+.crf-trainer .crf-note { margin-top: 18px; }
+
+/* Header band: Subject ID / Site No. / Visit / Visit Date */
+.crf-trainer .crf-band { width: 100%; border-collapse: collapse; }
+.crf-trainer .crf-band td { width: 25%; border: 1px solid var(--crf-rule); padding: 0; }
+.crf-trainer .crf-band b, .crf-trainer .crf-band em { display: block; padding: 4px 8px; }
+.crf-trainer .crf-band b { background: var(--crf-head); }
+.crf-trainer .crf-band em { color: var(--crf-muted); font-size: 12px; }
+
+/* Field tables: label column + input column */
+.crf-trainer .crf-fields { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.crf-trainer .crf-fields th, .crf-trainer .crf-fields td { border: 1px solid var(--crf-rule); padding: 5px 8px; vertical-align: top; text-align: left; }
+.crf-trainer .crf-fields th { width: 30%; font-weight: 700; }
+.crf-trainer .crf-fields tr.is-section th { width: auto; background: var(--crf-head); }
+.crf-trainer .crf-fields tr.is-option-row th { font-weight: 700; padding-left: 20px; }
+.crf-trainer .crf-fields--info th { width: 32%; background: var(--crf-head); }
+
+/* Input widgets */
+.crf-trainer .blank { display: inline-block; width: 8em; border-bottom: 1px solid var(--crf-rule); height: 1.2em; }
+.crf-trainer .blank--long { width: 22em; max-width: 100%; }
+.crf-trainer .dt { display: inline-flex; align-items: flex-end; gap: 2px; }
+.crf-trainer .dt__sep { margin-inline: 2px; }
+.crf-trainer .dc { display: inline-block; width: 1em; height: 1.1em; border-bottom: 1px solid var(--crf-rule); margin-right: 2px; }
+.crf-trainer .opts { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.crf-trainer .opt { display: inline-flex; align-items: baseline; gap: 5px; }
+.crf-trainer .cb { display: inline-block; flex: none; width: 10px; height: 10px; border: 1px solid var(--crf-rule); border-radius: 50%; transform: translateY(1px); }
+.crf-trainer .cb--square { border-radius: 0; }
+.crf-trainer .derived {
+  background: var(--crf-fill); color: var(--crf-muted); font-style: italic;
+  padding: 3px 8px; margin: -2px -4px; border: 1px solid var(--crf-hair);
+}
+
+/* Log tables */
+.crf-trainer .crf-log { width: 100%; border-collapse: collapse; margin-top: 6px; table-layout: auto; }
+.crf-trainer .crf-log th, .crf-trainer .crf-log td { border: 1px solid var(--crf-rule); padding: 4px 5px; text-align: left; vertical-align: top; }
+.crf-trainer .crf-log th { background: var(--crf-head); font-weight: 700; font-size: 11px; }
+.crf-trainer .crf-log td { height: 26px; }
+.crf-trainer .crf-log .n { width: 26px; text-align: center; }
+.crf-trainer .crf-log--wide th, .crf-trainer .crf-log--wide td { font-size: 10px; padding: 3px 3px; }
+.crf-trainer .crf-log--xwide th, .crf-trainer .crf-log--xwide td { font-size: 8px; padding: 2px 2px; }
+.crf-trainer .crf-log--text td { height: auto; padding: 5px 8px; }
+.crf-trainer .crf-log--text th { font-size: 12px; }
+
+/* Code key */
+.crf-trainer .crf-codes { margin-top: 14px; }
+.crf-trainer .crf-codes__title { font-weight: 700; margin-bottom: 4px; }
+.crf-trainer .crf-codes p { margin-bottom: 4px; }
+
+/* Schedule of forms */
+.crf-trainer .crf-schedule { width: 100%; border-collapse: collapse; }
+.crf-trainer .crf-schedule th, .crf-trainer .crf-schedule td { border: 1px solid var(--crf-rule); padding: 3px 4px; text-align: center; font-size: 10px; }
+.crf-trainer .crf-schedule th[scope="row"] { text-align: left; width: 34%; }
+.crf-trainer .crf-schedule thead th { background: var(--crf-head); }
+.crf-trainer .crf-schedule tr.is-new { background: var(--crf-new); }
+.crf-trainer .crf-new { font-weight: 400; }
+
+@media print {
+  .crf-trainer .page { box-shadow: none; margin: 0; break-after: page; }
+  .crf-trainer .page__gutter { border: 0; }
+}

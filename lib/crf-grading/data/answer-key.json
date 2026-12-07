@@ -1,0 +1,632 @@
+{
+ "F01_HDR_SUBJECT_ID": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F01_HDR_SITE_NO": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F01_HDR_VISIT": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     },
+     {
+      "var": "VISITNUM"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F01_HDR_VISIT_DATE": {
+  "domain": "SV",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SVSTDTC"
+     }
+    ]
+   },
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F01_SCREENING_ID": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F01_COUNTRY": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "COUNTRY"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "F01_ICF_SIGNED": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DSTERM",
+      "value": "INFORMED CONSENT OBTAINED"
+     },
+     {
+      "var": "DSDECOD",
+      "value": "INFORMED CONSENT OBTAINED"
+     },
+     {
+      "var": "DSCAT",
+      "value": "PROTOCOL MILESTONE"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "F01_ICF_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DSSTDTC"
+     },
+     {
+      "var": "RFICDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "F03_HDR_SUBJECT_ID": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F03_HDR_SITE_NO": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F03_HDR_VISIT": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     },
+     {
+      "var": "VISITNUM"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F03_HDR_VISIT_DATE": {
+  "domain": "SV",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SVSTDTC"
+     }
+    ]
+   },
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F03_BIRTH_MONTH_YEAR": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "BRTHDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "F03_AGE_AT_CONSENT": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AGE"
+     },
+     {
+      "var": "AGEU"
+     }
+    ]
+   }
+  ],
+  "collected": false,
+  "status": "DRAFT"
+ },
+ "F03_AGE_GROUP": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F03_SEX": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SEX"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "F03_ETHNICITY": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "ETHNIC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "F03_RACE": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "RACE"
+     }
+    ]
+   }
+  ],
+  "noteContains": [
+   "MULTIPLE",
+   "SUPPDM"
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "F03_RACE_OTHER_SPECIFY": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "RACEOTH",
+      "supp": "SUPPDM"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "SME_REVIEW"
+ },
+ "F08_HDR_SUBJECT_ID": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F08_HDR_SITE_NO": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F08_HDR_VISIT": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     },
+     {
+      "var": "VISITNUM"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F08_HDR_VISIT_DATE": {
+  "domain": "SV",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SVSTDTC"
+     }
+    ]
+   },
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F08_TIMEPOINT": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "var": "VSTPT"
+     }
+    ]
+   },
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "SME_REVIEW"
+ },
+ "F08_NOT_DONE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSSTAT",
+      "value": "NOT DONE",
+      "ctx": {
+       "VSTESTCD": "VSALL"
+      }
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "F08_DATE_PERFORMED": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "F08_TIME": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "optional": true,
+  "status": "DRAFT"
+ },
+ "F08_SYSTOLIC_BP": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "SYSBP"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "ctx": {
+       "VSTESTCD": "SYSBP"
+      }
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "SME_REVIEW"
+ },
+ "F08_DIASTOLIC_BP": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "DIABP"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "ctx": {
+       "VSTESTCD": "DIABP"
+      }
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "SME_REVIEW"
+ },
+ "F08_HEART_RATE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "PULSE"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "ctx": {
+       "VSTESTCD": "PULSE"
+      }
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "HR"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "ctx": {
+       "VSTESTCD": "HR"
+      }
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "SME_REVIEW"
+ },
+ "F08_TEMPERATURE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "TEMP"
+      }
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "SME_REVIEW"
+ },
+ "F08_TEMPERATURE_UNIT": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRESU",
+      "ctx": {
+       "VSTESTCD": "TEMP"
+      }
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "SME_REVIEW"
+ },
+ "F08_RESP_RATE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "RESP"
+      }
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "SME_REVIEW"
+ },
+ "_pageDomains": {
+  "F01": [
+   "DM",
+   "DS"
+  ],
+  "F03": [
+   "DM"
+  ],
+  "F08": [
+   "VS"
+  ]
+ },
+ "_consistencyGroups": {
+  "_comment": "Brief section 5.5 example schema. No consistency group applies within the Phase 3 pilot forms (1, 3, 8); this documents the shape for Phase 4.",
+  "tumor_response_domain": {
+   "anchors": [
+    "F19_*",
+    "F20_*",
+    "F21_*"
+   ],
+   "rule": "same domain choice across group"
+  }
+ },
+ "_varDomainHints": {
+  "_comment": "Pilot-scope only (docs/OPEN_QUESTIONS.md): a small variable->domain lookup for R-XDOM-01 and the R-COL-01 fill-colour grouping. Not a general SDTM variable dictionary.",
+  "SUBJID": "DM",
+  "SITEID": "DM",
+  "VISIT": "DM",
+  "VISITNUM": "DM",
+  "SVSTDTC": "SV",
+  "COUNTRY": "DM",
+  "BRTHDTC": "DM",
+  "AGE": "DM",
+  "AGEU": "DM",
+  "SEX": "DM",
+  "ETHNIC": "DM",
+  "RACE": "DM",
+  "RACEOTH": "DM",
+  "RFICDTC": "DM",
+  "DSTERM": "DS",
+  "DSDECOD": "DS",
+  "DSCAT": "DS",
+  "DSSTDTC": "DS",
+  "VSORRES": "VS",
+  "VSORRESU": "VS",
+  "VSSTAT": "VS",
+  "VSTESTCD": "VS",
+  "VSDTC": "VS",
+  "VSTPT": "VS"
+ }
+}

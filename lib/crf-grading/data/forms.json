@@ -1,0 +1,341 @@
+{
+ "source": "CRF_cHL_Pediatric_v1.1.2",
+ "forms": [
+  {
+   "formId": "F01",
+   "number": 1,
+   "title": "Enrollment / Screening",
+   "instructions": "System-generated identifiers appear in the header. The consent checkbox below must be ticked only after the subject (or parent/guardian) has signed the informed consent form; the Screening ID is created only when it is ticked. Subject initials are not collected.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "F01_SCREENING_ID",
+       "label": "Screening ID",
+       "input": {
+        "kind": "derived",
+        "text": "DERIVED: system-generated"
+       }
+      },
+      {
+       "anchorId": "F01_COUNTRY",
+       "label": "Country of enrollment",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "F01_COUNTRY__UNITED_STATES",
+          "text": "United States"
+         },
+         {
+          "anchorId": "F01_COUNTRY__CANADA",
+          "text": "Canada"
+         },
+         {
+          "anchorId": "F01_COUNTRY__OTHER",
+          "text": "Other"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "F01_ICF_SIGNED",
+       "label": "Informed consent form signed by subject / parent / guardian?",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "F01_ICF_SIGNED__YES",
+          "text": "Yes (required to continue)"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "F01_ICF_DATE",
+       "label": "Date informed consent signed (source of record for all forms)",
+       "input": {
+        "kind": "date",
+        "format": "DD-MMM-YYYY"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "F03",
+   "number": 3,
+   "title": "Demographics",
+   "instructions": "Data minimisation for pediatric subjects: only month and year of birth are collected. Age at consent and age group are calculated by the system. Race: select all that apply.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "F03_BIRTH_MONTH_YEAR",
+       "label": "Month and year of birth (MMM-YYYY)",
+       "input": {
+        "kind": "date",
+        "format": "MMM-YYYY"
+       }
+      },
+      {
+       "anchorId": "F03_AGE_AT_CONSENT",
+       "label": "Age at informed consent (years)",
+       "input": {
+        "kind": "derived",
+        "text": "DERIVED: from birth month/year and Form 1 consent date"
+       }
+      },
+      {
+       "anchorId": "F03_AGE_GROUP",
+       "label": "Age group",
+       "input": {
+        "kind": "derived",
+        "text": "DERIVED: <12 years; 12 to <18 years; >=18 years"
+       }
+      },
+      {
+       "anchorId": "F03_SEX",
+       "label": "Sex at birth",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "F03_SEX__MALE",
+          "text": "Male"
+         },
+         {
+          "anchorId": "F03_SEX__FEMALE",
+          "text": "Female"
+         },
+         {
+          "anchorId": "F03_SEX__UNKNOWN",
+          "text": "Unknown"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "F03_ETHNICITY",
+       "label": "Ethnicity",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "F03_ETHNICITY__HISPANIC_OR_LATINO",
+          "text": "Hispanic or Latino"
+         },
+         {
+          "anchorId": "F03_ETHNICITY__NOT_HISPANIC_OR_LATINO",
+          "text": "Not Hispanic or Latino"
+         },
+         {
+          "anchorId": "F03_ETHNICITY__UNKNOWN",
+          "text": "Unknown"
+         },
+         {
+          "anchorId": "F03_ETHNICITY__NOT_REPORTED",
+          "text": "Not Reported"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "F03_RACE",
+       "label": "Race (select all that apply)",
+       "input": {
+        "kind": "sectionLabel"
+       }
+      },
+      {
+       "anchorId": "F03_RACE__AMERICAN_INDIAN_OR_ALASKA_NATIVE",
+       "label": "American Indian or Alaska Native",
+       "optionOf": "F03_RACE",
+       "input": {
+        "kind": "checkbox"
+       }
+      },
+      {
+       "anchorId": "F03_RACE__ASIAN",
+       "label": "Asian",
+       "optionOf": "F03_RACE",
+       "input": {
+        "kind": "checkbox"
+       }
+      },
+      {
+       "anchorId": "F03_RACE__BLACK_OR_AFRICAN_AMERICAN",
+       "label": "Black or African American",
+       "optionOf": "F03_RACE",
+       "input": {
+        "kind": "checkbox"
+       }
+      },
+      {
+       "anchorId": "F03_RACE__NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER",
+       "label": "Native Hawaiian or other Pacific Islander",
+       "optionOf": "F03_RACE",
+       "input": {
+        "kind": "checkbox"
+       }
+      },
+      {
+       "anchorId": "F03_RACE__WHITE",
+       "label": "White",
+       "optionOf": "F03_RACE",
+       "input": {
+        "kind": "checkbox"
+       }
+      },
+      {
+       "anchorId": "F03_RACE_OTHER_SPECIFY",
+       "label": "Other (specify)",
+       "input": {
+        "kind": "text"
+       }
+      },
+      {
+       "anchorId": "F03_RACE__NOT_REPORTED",
+       "label": "Not reported",
+       "optionOf": "F03_RACE",
+       "input": {
+        "kind": "checkbox"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "F08",
+   "number": 8,
+   "title": "Vital Signs",
+   "instructions": "Collect vitals at baseline, on each Cycle Day 1, and at end of treatment.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "F08_TIMEPOINT",
+       "label": "Timepoint",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "F08_TIMEPOINT__BASELINE",
+          "text": "Baseline"
+         },
+         {
+          "anchorId": "F08_TIMEPOINT__CYCLE_DAY_1",
+          "text": "Cycle Day 1"
+         },
+         {
+          "anchorId": "F08_TIMEPOINT__END_OF_TREATMENT",
+          "text": "End of treatment"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "F08_NOT_DONE",
+       "label": "Vital signs not done",
+       "input": {
+        "kind": "notDone",
+        "text": "Not Done"
+       }
+      },
+      {
+       "anchorId": "F08_DATE_PERFORMED",
+       "label": "Date performed",
+       "input": {
+        "kind": "date",
+        "format": "DD-MMM-YYYY"
+       }
+      },
+      {
+       "anchorId": "F08_TIME",
+       "label": "Time (24 h HH:MM)",
+       "input": {
+        "kind": "time",
+        "format": "HH:MM"
+       }
+      },
+      {
+       "anchorId": "F08_SYSTOLIC_BP",
+       "label": "Systolic BP (mmHg)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "F08_DIASTOLIC_BP",
+       "label": "Diastolic BP (mmHg)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "F08_HEART_RATE",
+       "label": "Heart rate (beats/min)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "F08_TEMPERATURE",
+       "label": "Temperature",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "F08_TEMPERATURE_UNIT",
+       "label": "Temperature unit",
+       "input": {
+        "kind": "unitSelect",
+        "options": [
+         {
+          "anchorId": "F08_TEMPERATURE_UNIT__C",
+          "text": "C"
+         },
+         {
+          "anchorId": "F08_TEMPERATURE_UNIT__F",
+          "text": "F"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "F08_RESP_RATE",
+       "label": "Respiratory rate (/min)",
+       "input": {
+        "kind": "number"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

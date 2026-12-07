@@ -1,0 +1,31 @@
+{
+  "_comment": "Rule catalogue for the grader (brief section 6.4/6.5). Each rule is cited by ID with a short paraphrase and an MSG section reference, never verbatim MSG text (SDTM-MSG is CDISC-copyrighted).",
+  "weights": { "l1MappingPct": 70, "l2HardPct": 25, "l2SoftAndL3Pct": 5 },
+  "palette": ["191,255,255", "255,255,150", "150,255,150", "255,190,155"],
+  "validDomains": ["DM", "DS", "VS", "AE", "CM", "EX", "EC", "LB", "MH", "PE", "QS", "TU", "TR", "RS", "DV", "PC", "IS", "PR", "EG", "FA", "DD", "SV"],
+  "layout": { "overlapAreaPx": 4, "nearMaxPx": 140 },
+  "rules": {
+    "R-DOM-01": { "severity": "hard", "ref": "MSG §3.1.2 #1", "description": "Every domain annotated on a page has its own domain label on that page." },
+    "R-DOM-02": { "severity": "hard", "ref": "MSG §3.1.2 #2, #5", "description": "Domain label format is \"XX (Label)\" in bold black text." },
+    "R-DOM-03": { "severity": "hard", "ref": "MSG §3.1.2 #1b–c", "description": "Annotate domain names, not split-dataset names; no domain label for SUPP--." },
+    "R-VAR-01": { "severity": "hard", "ref": "MSG §3.1.2 #3", "description": "Variable annotations use black text, not bold." },
+    "R-VAR-02": { "severity": "hard", "ref": "MSG §3.1.2 #5", "description": "Variable and dataset names in capitals." },
+    "R-FONT-01": { "severity": "soft", "ref": "MSG §3.1.2 #4", "description": "12pt font unless there is a reason not to." },
+    "R-COL-01": { "severity": "hard", "ref": "MSG §3.1.2 #7", "description": "One consistent fill colour per domain on a page; different domains use different colours." },
+    "R-COL-02": { "severity": "soft", "ref": "MSG §3.1.2 #7", "description": "Use the recommended colour-blind-safe fill sequence." },
+    "R-NOTE-01": { "severity": "soft", "ref": "MSG §3.1.2 #8", "description": "Notes should have a dashed border." },
+    "R-SEP-01": { "severity": "hard", "ref": "MSG §3.1.2 #11", "description": "Multiple variables in one annotation are separated by \" / \"." },
+    "R-NS-01": { "severity": "hard", "ref": "MSG §3.1.2 #12", "description": "Collected data not submitted is annotated [NOT SUBMITTED]." },
+    "R-QUOTE-01": { "severity": "soft", "ref": "MSG §3.1.2 #14", "description": "Explicit values are written without quotes." },
+    "R-WHEN-01": { "severity": "hard", "ref": "MSG §3.1.2 #15", "description": "Conditional format is \"<var> when <var> = <value>\" (enforced by the parser; a violation surfaces as a parse error)." },
+    "R-SUPP-01": { "severity": "hard", "ref": "MSG §3.1.3", "description": "Supplemental qualifiers annotated as \"QNAM in SUPPxx\" (enforced by the parser; a violation surfaces as a parse error)." },
+    "R-RELREC-01": { "severity": "hard", "ref": "MSG §3.1.3", "description": "Relationships annotated as \"RELREC when <var> = <var>\" (enforced by the parser; a violation surfaces as a parse error)." },
+    "R-DASH-01": { "severity": "hard", "ref": "MSG §3.1 (p.7)", "description": "Annotations for data that is not collected (derived or assigned) use a dashed border." },
+    "R-XDOM-01": { "severity": "soft", "ref": "derived from §3.1.2 #1, #7", "description": "Don't combine variables from different domains in one box." },
+    "R-ADMIN-01": { "severity": "hard", "ref": "MSG §3.1 General Note", "description": "Don't annotate sponsor-internal operational variables." },
+    "L-OVER-01": { "severity": "soft", "description": "Annotation rect overlaps CRF text rects." },
+    "L-NEAR-01": { "severity": "soft", "description": "Nearest-anchored and far from the anchor (leader-line anchors are exempt)." },
+    "L-OVL-01": { "severity": "soft", "description": "Two annotations overlap each other." },
+    "L-BOUNDS-01": { "severity": "soft", "description": "Annotation extends beyond the page." }
+  }
+}
