@@ -11,9 +11,10 @@ tool survives. See `docs/decisions.md` for what was removed and why.
 
 1. **No database.** No Prisma, Postgres, SQLite, ORM, or server-side persistence of any kind.
    Grading is stateless; a student's work is saved in browser `localStorage` only.
-2. **Only the chosen CRF pages:** F01 Enrollment / Screening, F03 Demographics,
-   F08 Vital Signs. `lib/crf-lab/pages.ts` is the single list of pages. `forms.json` holds only
-   these three forms, and the answer key only grades these three.
+2. **Only the chosen CRF pages.** Guided mode: F01 Enrollment / Screening, F03 Demographics,
+   F08 Vital Signs (`lib/crf-lab/pages.ts` is the list). Free mode: one multi-page CRF, a cover
+   plus ten pages P02-P11 (`lib/crf-lab/free-crf.ts` lists them and their accordion sections).
+   `forms.json` holds only these forms, and the answer key only grades these.
 3. No login/accounts, courses, quizzes, video, R/WebR, certificates. They were deliberately
    removed; don't reintroduce them.
 
@@ -35,24 +36,25 @@ Run `npm test`, `npx tsc --noEmit` and `npm run lint` before calling a change do
 
 ```
 app/
-  page.tsx                      Home: list of lab pages
-  lab/[formId]/page.tsx         One CRF page in the free annotation workspace (SSG for F01/F03/F08)
+  page.tsx                      Home: the learning path
+  lab/page.tsx                  Free annotation: the whole multi-page CRF in one workspace
   lab/[formId]/guided/page.tsx  Same page in guided fill-in-the-blanks mode (locked boxes)
   guidelines/page.tsx           MSG annotation guidelines (content in lib/crf-lab/guidelines.ts)
   api/crf/[formId]/grade/route.ts  POST: validate + grade, returns report, stores nothing
   layout.tsx, globals.css       Shell, Tailwind v4 + shadcn theme (dark)
 components/
-  crf/crf-annotation-panel.tsx  Workspace: mounts vendor renderer/layer, submit, results in the left panel
+  crf/crf-annotation-panel.tsx  Workspace: mounts vendor renderer/layer, one submit for all pages
+  crf/crf-inspector.tsx         Left panel: score, tabs, pills, one shadcn Accordion item per CRF section
   crf/crf-toolbar.tsx           React toolbar (Select / Annotate, Color Picker 1, bold, border, size)
   crf/crf-guided-panel.tsx      Guided workspace: renders the page, locked boxes layer, per-box feedback
-  crf/lesson-markdown.tsx       Markdown for the instructions pane
   crf/guidelines-hub.tsx        /guidelines: topic list left, chosen topic right, read marks in localStorage, cheat sheet
   crf/styles/*.css              Vendor CSS, every selector scoped under .crf-trainer
-  ui/                           shadcn components actually used (button, card, input, ...)
+  ui/                           shadcn components actually used (button, input, select, ...)
 lib/
-  crf-lab/pages.ts              THE list of lab pages + instructions text (client-safe)
+  crf-lab/pages.ts              THE list of guided lab pages + instructions text (client-safe)
+  crf-lab/free-crf.ts           Free CRF: page ids, accordion sections, cover and running header (client-safe)
   crf-lab/grade-submission.ts   server-only: gradeLabSubmission(formId, body)
-  crf-lab/drafts.ts             localStorage load/save of a page's annotations
+  crf-lab/drafts.ts             localStorage load/save of the free CRF's annotations (one key, all pages)
   crf-lab/guided.ts             Guided mode: box layout, typed text -> annotations, per-box status, drafts
   crf-lab/placement.ts          Free mode rule: boxes stay next to their field, never in the margins
   crf-lab/guidelines.ts         MSG guideline page text + example boxes (no answer-key data)
@@ -69,7 +71,7 @@ docs/                           Architecture, data model, decision log
 
 - **Answer-key boundary:** nothing outside `lib/crf-grading/` may import it, except the
   allow-listed server files in `tests/lib/crf-boundary.test.ts`
-  (`lib/crf-lab/grade-submission.ts`, `app/lab/[formId]/page.tsx`,
+  (`lib/crf-lab/grade-submission.ts`, `app/lab/page.tsx`,
   `app/lab/[formId]/guided/page.tsx`). Client components must
   never import `lib/crf-grading`. The API returns only the client-safe views built in
   `lib/crf-grading/grade.ts`; never spread raw grader output or rule objects into a response.
@@ -88,6 +90,18 @@ docs/                           Architecture, data model, decision log
   free-mode boxes are moved back by `placementFix()`. Keep both when changing layout code.
 - **CSS scoping:** every selector in `components/crf/styles/` starts with `.crf-trainer`
   (enforced by `tests/lib/crf-annotation-styles.test.ts`). Token overrides load last.
+- **Free CRF:** page 1 is a read-only cover (no form id, never annotated). Each annotated page is a
+  form P02-P11 in `forms.json` with its own answer-key entries and `_pageDomains`; the continued
+  pages (P05, P08, P10) repeat their section's keys. One Submit posts every page to
+  `/api/crf/free/grade`; the score is the mean of the pages, and each accordion item shows the mean
+  of its own pages. `tests/lib/crf-free-crf.test.ts` proves the key is solvable (100% on every page).
+  Key text the parser can't read is written in a parseable form (the reference PDF's
+  `DSTERM = DSDECOD = "..."` and `... when Y` are split into separate boxes / dropped).
+- **Hidden demo forms** (`lib/crf-lab/demo.ts`) exist only to record the tutorial videos:
+  `/demo/guided` (form D01, guided) and `/demo/free` (cover + D02, D03, free; graded as `demo-free`).
+  They reuse the same panels, are linked from nowhere, are in no real page list, and keep their
+  drafts under their own keys (`crf-lab:guided:D01`, `crf-lab:annotations:demo-free`).
+  Their key entries sit in `forms.json` / `answer-key.json` next to the real ones.
 - **Adding a CRF page** is a scope change: ask first. It needs the form in `forms.json`
   (the full 40-form source is in the backup, see `docs/decisions.md`), answer-key entries
   plus `_pageDomains`, and an entry in `lib/crf-lab/pages.ts`. `tests/lib/crf-lab.test.ts`

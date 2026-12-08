@@ -2,7 +2,10 @@
    colours come from the data (style.fill etc.); the black border is a document colour like the
    --crf-* paper variables. UI chrome uses tokens. */
 
-.crf-trainer .page.is-armed, .crf-trainer .page.is-armed * { cursor: crosshair; }
+/* Dark crosshair with a white edge, so it shows on the white sheet (the system crosshair can be white). */
+.crf-trainer .page.is-armed, .crf-trainer .page.is-armed * {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path d='M12 2v20M2 12h20' stroke='white' stroke-width='4'/><path d='M12 2v20M2 12h20' stroke='%23111' stroke-width='2'/></svg>") 12 12, crosshair;
+}
 
 .crf-trainer .ann-layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
 .crf-trainer .ann-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }

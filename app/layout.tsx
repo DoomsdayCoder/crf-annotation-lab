@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/theme/theme-provider";
 
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
@@ -28,11 +29,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable ,"dark")}
+      data-theme="dark"
+      suppressHydrationWarning
     >
+      <head>
+        {/* Applies the saved light/dark choice before first paint (the server renders dark). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
-        <TooltipProvider>{children}</TooltipProvider>
-        {/* The single toast host every route inherits (D-08). Theme is forced because the html element is fixed to dark. */}
-        <Toaster position="top-center" theme="dark" />
+        <ThemeProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+          {/* The single toast host every route inherits (D-08); it follows the theme. */}
+          <Toaster position="top-center" />
+        </ThemeProvider>
       </body>
     </html>
   );

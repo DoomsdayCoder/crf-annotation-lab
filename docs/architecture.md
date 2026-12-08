@@ -2,23 +2,29 @@
 
 ## Request flow
 
-1. `/` lists the pages from `lib/crf-lab/pages.ts`.
-2. `/lab/F03` (statically generated) loads the form definition with `getCrfForms(["F03"])`
+1. `/` is the learning path; its Guided step lists the pages from `lib/crf-lab/pages.ts`, its Free
+   step opens `/lab`.
+2. `/lab` (statically generated) loads the ten CRF pages with `getCrfForms(FREE_CRF_FORM_IDS)`
    and the rule catalog with `getCrfRuleRefs()` on the server, then renders
    `CrfAnnotationPanel`. The answer key is not sent to the browser.
 3. In the browser the panel:
-   - renders the CRF page HTML with `renderForm()` (`lib/crf-trainer/crf/renderer.js`),
+   - renders the cover (`renderCover()`, read only) and every CRF page with `renderForm()`
+     (`lib/crf-trainer/crf/renderer.js`) in one scroll,
    - creates an annotation store (`createStore(null)`) and restores the draft from
-     `localStorage` (`lib/crf-lab/drafts.ts`, key `crf-lab:annotations:<formId>`),
-   - mounts one annotation layer (`mountLayer()`) for drawing, dragging and anchoring boxes,
+     `localStorage` (`lib/crf-lab/drafts.ts`, key `crf-lab:annotations:free`, all pages together),
+   - mounts one annotation layer (`mountLayer()`) per page for drawing, dragging and anchoring boxes,
    - saves the draft to `localStorage` on every store change.
-4. **Submit** builds a geometry snapshot of the page (`buildSnapshot()`) and POSTs
-   `{ forms, geometry }` to `/api/crf/<formId>/grade`.
-5. The route checks size/JSON, then `gradeLabSubmission()` validates the shape
-   (`lib/crf-grading/submission.ts`), refuses a blank submission, runs the grader, and
-   returns `{ score, reports }` as client-safe views. Nothing is stored.
-6. The panel turns the report into HTML (`buildCrfReportHtml()` → vendor `renderReport()`) in
-   the static left panel (lib/crf-annotation-inspector.ts: score bar, tabs, filter pills, compact field rows; kept while editing); a row or Locate scrolls to and flashes the field, and row <-> annotation selection is synced.
+4. **Submit** builds a geometry snapshot of every page (`buildSnapshot()`) and POSTs
+   `{ forms, geometry }` once to `/api/crf/free/grade`.
+5. The route checks size/JSON, then `gradeLabSubmission("free", ...)` validates the shape
+   (`lib/crf-grading/submission.ts`), refuses a blank submission, grades every page, and
+   returns `{ score, reports }` (score = mean of the pages, one report per page) as client-safe
+   views. Nothing is stored. A guided page posts to `/api/crf/<formId>/grade` as before.
+6. The static left panel (`components/crf/crf-inspector.tsx`, model from
+   `lib/crf-annotation-inspector.ts`) shows the score bar, tabs and filter pills, then one shadcn
+   Accordion item per CRF section (`FREE_CRF_SECTIONS`) with that section's score and its rows or
+   findings (kept while editing). A row or Locate scrolls to and flashes the field, and row <->
+   annotation selection is synced (selecting an annotation opens its section).
 
 **Placement rule (free mode):** annotations sit next to the field they describe, as on a real
 annotated CRF. After every drop, arrow-key nudge, new box or draft restore,

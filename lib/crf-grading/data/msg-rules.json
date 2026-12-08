@@ -2,7 +2,7 @@
   "_comment": "Rule catalogue for the grader (brief section 6.4/6.5). Each rule is cited by ID with a short paraphrase and an MSG section reference, never verbatim MSG text (SDTM-MSG is CDISC-copyrighted).",
   "weights": { "l1MappingPct": 70, "l2HardPct": 25, "l2SoftAndL3Pct": 5 },
   "palette": ["191,255,255", "255,255,150", "150,255,150", "255,190,155"],
-  "validDomains": ["DM", "DS", "VS", "AE", "CM", "EX", "EC", "LB", "MH", "PE", "QS", "TU", "TR", "RS", "DV", "PC", "IS", "PR", "EG", "FA", "DD", "SV"],
+  "validDomains": ["DM", "DS", "IE", "VS", "AE", "CM", "EX", "EC", "LB", "MH", "PE", "QS", "TU", "TR", "RS", "DV", "PC", "IS", "PR", "EG", "FA", "DD", "SV"],
   "layout": { "overlapAreaPx": 4, "nearMaxPx": 140 },
   "rules": {
     "R-DOM-01": { "severity": "hard", "ref": "MSG §3.1.2 #1", "description": "Every domain annotated on a page has its own domain label on that page." },

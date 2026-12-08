@@ -1,0 +1,138 @@
+/* Site navbar (fixed, every page) and the theme switch. Tokens come from app/globals.css. */
+
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: 3.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1.5rem;
+}
+
+.theme-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 4.25rem;
+  height: 2.25rem;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--theme-line);
+  background: var(--theme-surface);
+  cursor: pointer;
+  box-shadow: 0 0 0 4px rgb(255 61 154 / 0.08);
+}
+.theme-switch:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 3px;
+}
+.theme-switch__icon {
+  position: relative;
+  z-index: 1;
+  width: 1rem;
+  height: 1rem;
+}
+.theme-switch__icon--sun { color: #f0661a; }
+.theme-switch__icon--moon { color: var(--pop-yellow); }
+.theme-switch__thumb {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--theme-gradient);
+  transition: transform 0.25s ease;
+}
+.theme-switch[aria-checked="true"] .theme-switch__thumb {
+  transform: translateX(2rem);
+}
+
+[data-theme="light"] .theme-switch {
+  background: #f4f4f5;
+  border-color: rgb(0 0 0 / 0.08);
+  box-shadow: none;
+}
+[data-theme="light"] .theme-switch__thumb {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+}
+[data-theme="light"] .theme-switch__icon--sun { color: #18181b; }
+[data-theme="light"] .theme-switch__icon--moon { color: #71717a; }
+
+/* Logo: the headline gradient, paled toward white (dark) / lightened (light);
+   "CRF" large and heavy, "Annotation Lab" smaller. */
+.site-nav__brand {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  background: linear-gradient(100deg, #ff66b3, #ffa266 55%, #ffd95c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="light"] .site-nav__brand {
+  background-image: linear-gradient(100deg, #ec5fa3, #f48c55 55%, #a07cf0);
+}
+.site-nav__brand-main {
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.site-nav__left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.site-nav__right { display: flex; align-items: center; gap: 1.25rem; }
+
+/* Breadcrumbs after the logo, and page pills on the right. */
+.site-nav__sep { color: var(--theme-muted); }
+.site-nav__crumb { font-size: 0.95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.site-nav__tag {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--theme-line);
+  font-size: 0.75rem;
+  color: var(--theme-muted);
+  white-space: nowrap;
+}
+.site-nav__brand:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+@media (max-width: 480px) {
+  .site-nav { padding: 0 1rem; }
+  .site-nav__brand, .site-nav__crumb { font-size: 0.85rem; }
+  .site-nav__brand-main { font-size: 1.2rem; }
+  .site-nav__right { gap: 0.75rem; }
+  .site-nav__sep, .site-nav__tag { display: none; } /* room for logo, crumb and switch */
+}
+
+/* Glass: on by default; the home hero turns it on after stage 4 (and off again on Replay). */
+.site-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(14 11 31 / 0.55);
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+[data-theme="light"] .site-nav::before {
+  background: rgb(255 247 236 / 0.6);
+  border-bottom-color: rgb(26 18 51 / 0.1);
+}
+.site-nav[data-glass]::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .site-nav::before { transition: none; }
+}

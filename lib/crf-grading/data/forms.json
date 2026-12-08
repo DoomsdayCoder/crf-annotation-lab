@@ -72,7 +72,7 @@
   },
   {
    "formId": "F03",
-   "number": 3,
+   "number": 2,
    "title": "Demographics",
    "instructions": "Data minimisation for pediatric subjects: only month and year of birth are collected. Age at consent and age group are calculated by the system. Race: select all that apply.",
    "header": [
@@ -223,7 +223,7 @@
   },
   {
    "formId": "F08",
-   "number": 8,
+   "number": 3,
    "title": "Vital Signs",
    "instructions": "Collect vitals at baseline, on each Cycle Day 1, and at end of treatment.",
    "header": [
@@ -331,6 +331,1027 @@
        "label": "Respiratory rate (/min)",
        "input": {
         "kind": "number"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "P02",
+   "number": 1,
+   "title": "Enrollment / Eligibility",
+   "instructions": "Complete at the screening visit. Record only the criteria that were NOT met.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "P02_INFORMED_CONSENT",
+       "label": "Informed consent",
+       "input": {
+        "kind": "sectionLabel"
+       }
+      },
+      {
+       "anchorId": "P02_HAS_THE_SUBJECT_SIGNED_THE",
+       "label": "Has the subject signed the informed consent form?",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "P02_HAS_THE_SUBJECT_SIGNED_THE__YES",
+          "text": "Yes"
+         },
+         {
+          "anchorId": "P02_HAS_THE_SUBJECT_SIGNED_THE__NO",
+          "text": "No"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "P02_DATE_INFORMED_CONSENT_SIGNED",
+       "label": "Date informed consent signed",
+       "input": {
+        "kind": "date",
+        "format": "DD-MMM-YYYY"
+       }
+      },
+      {
+       "anchorId": "P02_ELIGIBILITY",
+       "label": "Eligibility",
+       "input": {
+        "kind": "sectionLabel"
+       }
+      },
+      {
+       "anchorId": "P02_DID_THE_SUBJECT_MEET_ALL",
+       "label": "Did the subject meet all eligibility criteria?",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "P02_DID_THE_SUBJECT_MEET_ALL__YES",
+          "text": "Yes"
+         },
+         {
+          "anchorId": "P02_DID_THE_SUBJECT_MEET_ALL__NO",
+          "text": "No (complete the table below)"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "type": "logTable",
+     "rows": 4,
+     "columns": [
+      {
+       "anchorId": "P02_CRITERION_TYPE",
+       "header": "Criterion type"
+      },
+      {
+       "anchorId": "P02_CRITERION_NUMBER",
+       "header": "Criterion number"
+      },
+      {
+       "anchorId": "P02_CRITERION_DESCRIPTION",
+       "header": "Criterion description"
+      }
+     ],
+     "instruction": "Criteria not met"
+    }
+   ]
+  },
+  {
+   "formId": "P03",
+   "number": 2,
+   "title": "Demographics",
+   "instructions": "Complete at the screening visit.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "P03_DATE_OF_BIRTH",
+       "label": "Date of birth",
+       "input": {
+        "kind": "date",
+        "format": "DD-MMM-YYYY"
+       }
+      },
+      {
+       "anchorId": "P03_AGE",
+       "label": "Age (years)",
+       "input": {
+        "kind": "derived",
+        "text": "DERIVED: from date of birth and date of informed consent"
+       }
+      },
+      {
+       "anchorId": "P03_SEX",
+       "label": "Sex",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "P03_SEX__MALE",
+          "text": "Male"
+         },
+         {
+          "anchorId": "P03_SEX__FEMALE",
+          "text": "Female"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "P03_ETHNICITY",
+       "label": "Ethnicity",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "P03_ETHNICITY__HISPANIC_OR_LATINO",
+          "text": "Hispanic or Latino"
+         },
+         {
+          "anchorId": "P03_ETHNICITY__NOT_HISPANIC_OR_LATINO",
+          "text": "Not Hispanic or Latino"
+         },
+         {
+          "anchorId": "P03_ETHNICITY__NOT_REPORTED",
+          "text": "Not reported"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "P03_RACE",
+       "label": "Race (check one)",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "P03_RACE__AMERICAN_INDIAN_OR_ALASKA",
+          "text": "American Indian or Alaska Native"
+         },
+         {
+          "anchorId": "P03_RACE__ASIAN",
+          "text": "Asian"
+         },
+         {
+          "anchorId": "P03_RACE__BLACK_OR_AFRICAN_AMERICAN",
+          "text": "Black or African American"
+         },
+         {
+          "anchorId": "P03_RACE__NATIVE_HAWAIIAN_OR_OTHER",
+          "text": "Native Hawaiian or Other Pacific Islander"
+         },
+         {
+          "anchorId": "P03_RACE__WHITE",
+          "text": "White"
+         },
+         {
+          "anchorId": "P03_RACE__OTHER",
+          "text": "Other"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "P03_COUNTRY",
+       "label": "Country",
+       "input": {
+        "kind": "text"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "P04",
+   "number": 3,
+   "title": "Vital Signs (Screening)",
+   "instructions": "Measure after the subject has rested for 5 minutes. Tick Not done if no vital signs were taken at this visit.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "P04_VITAL_SIGNS_NOT_DONE",
+       "label": "Vital signs not done",
+       "input": {
+        "kind": "checkbox"
+       }
+      },
+      {
+       "anchorId": "P04_DATE_OF_MEASUREMENT",
+       "label": "Date of measurement",
+       "input": {
+        "kind": "date",
+        "format": "DD-MMM-YYYY"
+       }
+      },
+      {
+       "anchorId": "P04_POSITION",
+       "label": "Position",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "P04_POSITION__SITTING",
+          "text": "Sitting"
+         },
+         {
+          "anchorId": "P04_POSITION__SUPINE",
+          "text": "Supine"
+         },
+         {
+          "anchorId": "P04_POSITION__STANDING",
+          "text": "Standing"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "P04_HEIGHT",
+       "label": "Height (cm)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "P04_WEIGHT",
+       "label": "Weight (kg)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "P04_SYSTOLIC_BLOOD_PRESSURE",
+       "label": "Systolic blood pressure (mmHg)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "P04_DIASTOLIC_BLOOD_PRESSURE",
+       "label": "Diastolic blood pressure (mmHg)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "P04_PULSE_RATE",
+       "label": "Pulse rate (beats/min)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "P04_TEMPERATURE",
+       "label": "Temperature (°C)",
+       "input": {
+        "kind": "number"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "P05",
+   "number": 3,
+   "title": "Vital Signs (Week 4)",
+   "instructions": "Repeat the vital signs at the Week 4 visit. Tick Not done if no vital signs were taken at this visit.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "P05_VITAL_SIGNS_NOT_DONE",
+       "label": "Vital signs not done",
+       "input": {
+        "kind": "checkbox"
+       }
+      },
+      {
+       "anchorId": "P05_DATE_OF_MEASUREMENT",
+       "label": "Date of measurement",
+       "input": {
+        "kind": "date",
+        "format": "DD-MMM-YYYY"
+       }
+      },
+      {
+       "anchorId": "P05_POSITION",
+       "label": "Position",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "P05_POSITION__SITTING",
+          "text": "Sitting"
+         },
+         {
+          "anchorId": "P05_POSITION__SUPINE",
+          "text": "Supine"
+         },
+         {
+          "anchorId": "P05_POSITION__STANDING",
+          "text": "Standing"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "P05_HEIGHT",
+       "label": "Height (cm)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "P05_WEIGHT",
+       "label": "Weight (kg)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "P05_SYSTOLIC_BLOOD_PRESSURE",
+       "label": "Systolic blood pressure (mmHg)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "P05_DIASTOLIC_BLOOD_PRESSURE",
+       "label": "Diastolic blood pressure (mmHg)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "P05_PULSE_RATE",
+       "label": "Pulse rate (beats/min)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "P05_TEMPERATURE",
+       "label": "Temperature (°C)",
+       "input": {
+        "kind": "number"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "P06",
+   "number": 4,
+   "title": "Medical History",
+   "instructions": "Record relevant past and ongoing conditions present before informed consent.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "P06_DOES_THE_SUBJECT_HAVE_ANY",
+       "label": "Does the subject have any relevant medical history?",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "P06_DOES_THE_SUBJECT_HAVE_ANY__YES",
+          "text": "Yes (complete the table below)"
+         },
+         {
+          "anchorId": "P06_DOES_THE_SUBJECT_HAVE_ANY__NO",
+          "text": "No"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "type": "logTable",
+     "rows": 6,
+     "columns": [
+      {
+       "anchorId": "P06_CONDITION_DIAGNOSIS",
+       "header": "Condition / diagnosis"
+      },
+      {
+       "anchorId": "P06_START_DATE",
+       "header": "Start date"
+      },
+      {
+       "anchorId": "P06_ONGOING",
+       "header": "Ongoing?"
+      },
+      {
+       "anchorId": "P06_END_DATE",
+       "header": "End date"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "P07",
+   "number": 5,
+   "title": "Adverse Events",
+   "instructions": "Record all adverse events from informed consent until the end of study. Use the code key below the table.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "P07_DID_THE_SUBJECT_HAVE_ANY",
+       "label": "Did the subject have any adverse events?",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "P07_DID_THE_SUBJECT_HAVE_ANY__YES",
+          "text": "Yes (complete the table below)"
+         },
+         {
+          "anchorId": "P07_DID_THE_SUBJECT_HAVE_ANY__NO",
+          "text": "No"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "type": "logTable",
+     "rows": 5,
+     "columns": [
+      {
+       "anchorId": "P07_ADVERSE_EVENT",
+       "header": "Adverse event"
+      },
+      {
+       "anchorId": "P07_START_DATE",
+       "header": "Start date"
+      },
+      {
+       "anchorId": "P07_END_DATE",
+       "header": "End date"
+      },
+      {
+       "anchorId": "P07_SEVERITY",
+       "header": "Severity"
+      },
+      {
+       "anchorId": "P07_SERIOUS",
+       "header": "Serious?"
+      },
+      {
+       "anchorId": "P07_RELATED_TO_STUDY_DRUG",
+       "header": "Related to study drug?"
+      },
+      {
+       "anchorId": "P07_ACTION_TAKEN",
+       "header": "Action taken"
+      },
+      {
+       "anchorId": "P07_OUTCOME",
+       "header": "Outcome"
+      }
+     ]
+    },
+    {
+     "type": "codeKey",
+     "entries": [
+      {
+       "column": "A Severity",
+       "text": "1 = Mild, 2 = Moderate, 3 = Severe"
+      },
+      {
+       "column": "B Related",
+       "text": "1 = Not related, 2 = Possibly related, 3 = Related"
+      },
+      {
+       "column": "C Action taken",
+       "text": "1 = Dose not changed, 2 = Dose reduced, 3 = Drug interrupted, 4 = Drug withdrawn"
+      },
+      {
+       "column": "D Outcome",
+       "text": "1 = Recovered/resolved, 2 = Recovering/resolving, 3 = Not recovered/not resolved, 4 = Fatal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "P08",
+   "number": 5,
+   "title": "Adverse Events (continued)",
+   "instructions": "Use this page only if more rows are needed than on the previous page.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "logTable",
+     "rows": 8,
+     "columns": [
+      {
+       "anchorId": "P08_ADVERSE_EVENT",
+       "header": "Adverse event"
+      },
+      {
+       "anchorId": "P08_START_DATE",
+       "header": "Start date"
+      },
+      {
+       "anchorId": "P08_END_DATE",
+       "header": "End date"
+      },
+      {
+       "anchorId": "P08_SEVERITY",
+       "header": "Severity"
+      },
+      {
+       "anchorId": "P08_SERIOUS",
+       "header": "Serious?"
+      },
+      {
+       "anchorId": "P08_RELATED_TO_STUDY_DRUG",
+       "header": "Related to study drug?"
+      },
+      {
+       "anchorId": "P08_ACTION_TAKEN",
+       "header": "Action taken"
+      },
+      {
+       "anchorId": "P08_OUTCOME",
+       "header": "Outcome"
+      }
+     ],
+     "instruction": "Rows 6-13: continued from the previous page"
+    },
+    {
+     "type": "codeKey",
+     "entries": [
+      {
+       "column": "A Severity",
+       "text": "1 = Mild, 2 = Moderate, 3 = Severe"
+      },
+      {
+       "column": "B Related",
+       "text": "1 = Not related, 2 = Possibly related, 3 = Related"
+      },
+      {
+       "column": "C Action taken",
+       "text": "1 = Dose not changed, 2 = Dose reduced, 3 = Drug interrupted, 4 = Drug withdrawn"
+      },
+      {
+       "column": "D Outcome",
+       "text": "1 = Recovered/resolved, 2 = Recovering/resolving, 3 = Not recovered/not resolved, 4 = Fatal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "P09",
+   "number": 6,
+   "title": "Concomitant Medications",
+   "instructions": "Record all medications taken from 30 days before informed consent until the end of study.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "P09_DID_THE_SUBJECT_TAKE_ANY",
+       "label": "Did the subject take any concomitant medications?",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "P09_DID_THE_SUBJECT_TAKE_ANY__YES",
+          "text": "Yes (complete the table below)"
+         },
+         {
+          "anchorId": "P09_DID_THE_SUBJECT_TAKE_ANY__NO",
+          "text": "No"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "type": "logTable",
+     "rows": 5,
+     "columns": [
+      {
+       "anchorId": "P09_MEDICATION_NAME",
+       "header": "Medication name"
+      },
+      {
+       "anchorId": "P09_INDICATION",
+       "header": "Indication"
+      },
+      {
+       "anchorId": "P09_DOSE",
+       "header": "Dose"
+      },
+      {
+       "anchorId": "P09_UNIT",
+       "header": "Unit"
+      },
+      {
+       "anchorId": "P09_FREQUENCY",
+       "header": "Frequency"
+      },
+      {
+       "anchorId": "P09_ROUTE",
+       "header": "Route"
+      },
+      {
+       "anchorId": "P09_START_DATE",
+       "header": "Start date"
+      },
+      {
+       "anchorId": "P09_END_DATE",
+       "header": "End date"
+      },
+      {
+       "anchorId": "P09_ONGOING",
+       "header": "Ongoing?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "P10",
+   "number": 6,
+   "title": "Concomitant Medications (continued)",
+   "instructions": "Use this page only if more rows are needed than on the previous page.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "logTable",
+     "rows": 8,
+     "columns": [
+      {
+       "anchorId": "P10_MEDICATION_NAME",
+       "header": "Medication name"
+      },
+      {
+       "anchorId": "P10_INDICATION",
+       "header": "Indication"
+      },
+      {
+       "anchorId": "P10_DOSE",
+       "header": "Dose"
+      },
+      {
+       "anchorId": "P10_UNIT",
+       "header": "Unit"
+      },
+      {
+       "anchorId": "P10_FREQUENCY",
+       "header": "Frequency"
+      },
+      {
+       "anchorId": "P10_ROUTE",
+       "header": "Route"
+      },
+      {
+       "anchorId": "P10_START_DATE",
+       "header": "Start date"
+      },
+      {
+       "anchorId": "P10_END_DATE",
+       "header": "End date"
+      },
+      {
+       "anchorId": "P10_ONGOING",
+       "header": "Ongoing?"
+      }
+     ],
+     "instruction": "Rows 6-13: continued from the previous page"
+    }
+   ]
+  },
+  {
+   "formId": "P11",
+   "number": 7,
+   "title": "End of Study",
+   "instructions": "Complete when the subject completes the study or stops taking part early.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "P11_STUDY_DISPOSITION",
+       "label": "Study disposition",
+       "input": {
+        "kind": "sectionLabel"
+       }
+      },
+      {
+       "anchorId": "P11_DID_THE_SUBJECT_COMPLETE_THE",
+       "label": "Did the subject complete the study?",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "P11_DID_THE_SUBJECT_COMPLETE_THE__YES",
+          "text": "Yes"
+         },
+         {
+          "anchorId": "P11_DID_THE_SUBJECT_COMPLETE_THE__NO",
+          "text": "No (give the primary reason below)"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "P11_DATE_OF_COMPLETION_OR",
+       "label": "Date of completion or discontinuation",
+       "input": {
+        "kind": "date",
+        "format": "DD-MMM-YYYY"
+       }
+      },
+      {
+       "anchorId": "P11_PRIMARY_REASON_FOR",
+       "label": "Primary reason for discontinuation",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "P11_PRIMARY_REASON_FOR__ADVERSE_EVENT",
+          "text": "Adverse event"
+         },
+         {
+          "anchorId": "P11_PRIMARY_REASON_FOR__WITHDRAWAL_BY_SUBJECT",
+          "text": "Withdrawal by subject"
+         },
+         {
+          "anchorId": "P11_PRIMARY_REASON_FOR__LOST_TO_FOLLOW_UP",
+          "text": "Lost to follow-up"
+         },
+         {
+          "anchorId": "P11_PRIMARY_REASON_FOR__PHYSICIAN_DECISION",
+          "text": "Physician decision"
+         },
+         {
+          "anchorId": "P11_PRIMARY_REASON_FOR__DEATH",
+          "text": "Death"
+         },
+         {
+          "anchorId": "P11_PRIMARY_REASON_FOR__OTHER",
+          "text": "Other"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "P11_IF_OTHER_SPECIFY",
+       "label": "If Other, specify",
+       "input": {
+        "kind": "text"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "D01",
+   "number": 1,
+   "title": "Study Drug Administration",
+   "instructions": "Record the study drug given at this visit.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "D01_DRUG_NAME",
+       "label": "Study drug name",
+       "input": {
+        "kind": "text"
+       }
+      },
+      {
+       "anchorId": "D01_DATE_OF_DOSE",
+       "label": "Date of dose",
+       "input": {
+        "kind": "date",
+        "format": "DD-MMM-YYYY"
+       }
+      },
+      {
+       "anchorId": "D01_DOSE",
+       "label": "Dose (mg)",
+       "input": {
+        "kind": "number"
+       }
+      },
+      {
+       "anchorId": "D01_ROUTE",
+       "label": "Route",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "D01_ROUTE__ORAL",
+          "text": "Oral"
+         },
+         {
+          "anchorId": "D01_ROUTE__INTRAVENOUS",
+          "text": "Intravenous"
+         }
+        ]
+       }
+      },
+      {
+       "anchorId": "D01_COMMENTS",
+       "label": "Comments",
+       "input": {
+        "kind": "text"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "D02",
+   "number": 1,
+   "title": "Protocol Deviations",
+   "instructions": "Record any deviation from the study protocol since the last visit.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "D02_ANY_DEVIATION",
+       "label": "Did any protocol deviation occur?",
+       "input": {
+        "kind": "radio",
+        "options": [
+         {
+          "anchorId": "D02_ANY_DEVIATION__YES_(COMPLETE_THE_TABLE_BELOW)",
+          "text": "Yes (complete the table below)"
+         },
+         {
+          "anchorId": "D02_ANY_DEVIATION__NO",
+          "text": "No"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "type": "logTable",
+     "rows": 4,
+     "columns": [
+      {
+       "anchorId": "D02_DEVIATION_DESCRIPTION",
+       "header": "Deviation description"
+      },
+      {
+       "anchorId": "D02_DEVIATION_DATE",
+       "header": "Date of deviation"
+      },
+      {
+       "anchorId": "D02_CATEGORY",
+       "header": "Category"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "formId": "D03",
+   "number": 2,
+   "title": "Procedures",
+   "instructions": "Record any procedure performed during the study.",
+   "header": [
+    "SUBJECT_ID",
+    "SITE_NO",
+    "VISIT",
+    "VISIT_DATE"
+   ],
+   "sections": [
+    {
+     "type": "fieldTable",
+     "rows": [
+      {
+       "anchorId": "D03_PROCEDURE_NAME",
+       "label": "Procedure name",
+       "input": {
+        "kind": "text"
+       }
+      },
+      {
+       "anchorId": "D03_DATE_PERFORMED",
+       "label": "Date performed",
+       "input": {
+        "kind": "date",
+        "format": "DD-MMM-YYYY"
+       }
+      },
+      {
+       "anchorId": "D03_INDICATION",
+       "label": "Indication",
+       "input": {
+        "kind": "text"
+       }
+      },
+      {
+       "anchorId": "D03_COMMENTS",
+       "label": "Comments",
+       "input": {
+        "kind": "text"
        }
       }
      ]

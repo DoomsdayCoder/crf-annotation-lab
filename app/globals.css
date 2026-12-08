@@ -67,81 +67,115 @@
   --color-ide-destructive: var(--color-red-400);
 }
 
+/* ---------- Theme ("Neon Ink") ----------
+   The single source of colour for every page. Light is the default; the dark theme is
+   .dark on <html>. components/theme/theme-provider.tsx keeps <html class="dark"> and
+   data-theme="dark|light" in sync with the visitor's saved choice. The shadcn token names
+   (--background, --card, --primary, ...) are mapped onto the --theme-* palette below. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0.008 326);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0.008 326);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0.008 326);
-  --primary: oklch(0.457 0.24 277.023);
-  --primary-foreground: oklch(0.962 0.018 272.314);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.96 0.003 325.6);
-  --muted-foreground: oklch(0.542 0.034 322.5);
-  --accent: oklch(0.96 0.003 325.6);
-  --accent-foreground: oklch(0.212 0.019 322.12);
+  --ink: #0e0b1f;
+  --paper: #fff7ec;
+  --pop-magenta: #ff3d9a;
+  --pop-orange: #ff8a3d;
+  --pop-yellow: #ffd23f;
+  --pop-cyan: #3ddcff;
+
+  --theme-bg: var(--paper);
+  --theme-text: #1a1233;
+  --theme-muted: #5b5275;
+  --theme-surface: #ffffff;
+  --theme-line: rgb(26 18 51 / 0.14);
+  --theme-accent: #e0127a;
+  --theme-gradient: linear-gradient(100deg, #e0127a, #f0661a 55%, #7c3aed);
+  --theme-ghost-border: rgb(26 18 51 / 0.15);
+  --theme-ghost-bg: rgb(26 18 51 / 0.04);
+  --theme-ghost-bg-hover: rgb(26 18 51 / 0.08);
+  --background: var(--theme-bg);
+  --foreground: var(--theme-text);
+  --card: var(--theme-surface);
+  --card-foreground: var(--theme-text);
+  --muted: rgb(26 18 51 / 0.05);
+  --muted-foreground: var(--theme-muted);
+  --primary: #e0127a;
+  --primary-foreground: #ffffff;
+  --border: var(--theme-line);
+  color-scheme: light;
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary: rgb(26 18 51 / 0.06);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
   --destructive: oklch(0.577 0.245 27.325);
   --success: var(--color-emerald-600);
   --success-foreground: var(--color-white);
   --warning: var(--color-amber-600);
   --warning-foreground: var(--color-neutral-900);
-  --border: oklch(0.922 0.005 325.62);
-  --input: oklch(0.922 0.005 325.62);
-  --ring: oklch(0.711 0.019 323.02);
+  --input: var(--border);
+  --ring: var(--theme-accent);
   --chart-1: oklch(0.879 0.169 91.605);
   --chart-2: oklch(0.769 0.188 70.08);
   --chart-3: oklch(0.666 0.179 58.318);
   --chart-4: oklch(0.555 0.163 48.998);
   --chart-5: oklch(0.473 0.137 46.201);
   --radius: 0.45rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0.008 326);
-  --sidebar-primary: oklch(0.511 0.262 276.966);
-  --sidebar-primary-foreground: oklch(0.962 0.018 272.314);
-  --sidebar-accent: oklch(0.96 0.003 325.6);
-  --sidebar-accent-foreground: oklch(0.212 0.019 322.12);
-  --sidebar-border: oklch(0.922 0.005 325.62);
-  --sidebar-ring: oklch(0.711 0.019 323.02);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--muted);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
-  --background: oklch(0.145 0.008 326);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.212 0.019 322.12);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.212 0.019 322.12);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.398 0.195 277.366);
-  --primary-foreground: oklch(0.962 0.018 272.314);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.263 0.024 320.12);
-  --muted-foreground: oklch(0.711 0.019 323.02);
-  --accent: oklch(0.263 0.024 320.12);
-  --accent-foreground: oklch(0.985 0 0);
+  --theme-bg: var(--ink);
+  --theme-text: #fbf7ff;
+  --theme-muted: #bdb5da;
+  --theme-surface: #1b1535;
+  --theme-line: rgb(255 255 255 / 0.12);
+  --theme-accent: var(--pop-magenta);
+  --theme-gradient: linear-gradient(100deg, var(--pop-magenta), var(--pop-orange) 55%, var(--pop-yellow));
+  --theme-ghost-border: rgb(255 255 255 / 0.15);
+  --theme-ghost-bg: rgb(255 255 255 / 0.05);
+  --theme-ghost-bg-hover: rgb(255 255 255 / 0.1);
+  --background: var(--theme-bg);
+  --foreground: var(--theme-text);
+  --card: var(--theme-surface);
+  --card-foreground: var(--theme-text);
+  --muted: rgb(255 255 255 / 0.06);
+  --muted-foreground: var(--theme-muted);
+  --primary: var(--pop-magenta);
+  --primary-foreground: #160f2e;
+  --border: var(--theme-line);
+  color-scheme: dark;
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
   --destructive: oklch(0.704 0.191 22.216);
   --success: var(--color-emerald-400);
   --success-foreground: var(--color-white);
   --warning: var(--color-amber-400);
   --warning-foreground: var(--color-neutral-900);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.542 0.034 322.5);
+  --input: var(--border);
+  --ring: var(--theme-accent);
   --chart-1: oklch(0.879 0.169 91.605);
   --chart-2: oklch(0.769 0.188 70.08);
   --chart-3: oklch(0.666 0.179 58.318);
   --chart-4: oklch(0.555 0.163 48.998);
   --chart-5: oklch(0.473 0.137 46.201);
-  --sidebar: oklch(0.212 0.019 322.12);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.585 0.233 277.117);
-  --sidebar-primary-foreground: oklch(0.962 0.018 272.314);
-  --sidebar-accent: oklch(0.263 0.024 320.12);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.542 0.034 322.5);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--muted);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 @layer base {

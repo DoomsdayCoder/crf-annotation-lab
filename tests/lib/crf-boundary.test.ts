@@ -24,8 +24,10 @@ const SKIP_DIR_SEGMENTS = ["lib/generated"];
  *  Grows only by explicit edit here. */
 const ALLOWED_EXTERNAL_IMPORTERS = new Set([
   "lib/crf-lab/grade-submission.ts",
-  "app/lab/[formId]/page.tsx",
+  "app/lab/page.tsx",
   "app/lab/[formId]/guided/page.tsx",
+  "app/demo/free/page.tsx",
+  "app/demo/guided/page.tsx",
 ]);
 
 function relPath(absPath: string): string {

@@ -8,19 +8,19 @@ import {
   TriangleAlertIcon,
 } from "lucide-react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { useTheme } from "@/components/theme/theme-provider"
 
 // Local edit to the stock shadcn base-mira sonner: the registry version reads
-// the theme from a theme-provider package through a theme hook. This project
-// has no ThemeProvider (the html element is fixed to dark), so that hook and
-// its package are deliberately left out and the caller passes `theme`
-// (app/layout.tsx forces "dark"). Everything else is the unmodified registry
-// component, with its icon placeholders resolved to the lucide icons the
-// registry names. If this file is ever reinstalled via `npx shadcn add`, the
-// theme-provider import comes back -- re-apply this edit and do not add that
-// package.
+// the theme from a theme-provider package. This project's own ThemeProvider
+// (components/theme/theme-provider.tsx) supplies it instead, and the icon
+// placeholders are resolved to the lucide icons the registry names. If this
+// file is ever reinstalled via `npx shadcn add`, re-apply this edit and do
+// not add that package.
 const Toaster = ({ ...props }: ToasterProps) => {
+  const { theme } = useTheme()
   return (
     <Sonner
+      theme={theme}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

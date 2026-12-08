@@ -199,7 +199,7 @@ describe("getCrfForms / getCrfRuleRefs", () => {
   it("returns a form by id with its number and title", () => {
     const [f03] = getCrfForms(["F03"]);
     expect(f03.formId).toBe("F03");
-    expect(f03.number).toBe(3);
+    expect(f03.number).toBe(2);
     expect(f03.title).toBe("Demographics");
   });
 

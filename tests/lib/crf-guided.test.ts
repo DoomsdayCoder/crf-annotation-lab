@@ -198,17 +198,18 @@ describe("getGuidedBlanks", () => {
   });
 
   it("never carries an expected answer", () => {
-    const vars = new Set<string>();
-    for (const [anchor, entry] of Object.entries(answerKey)) {
-      if (anchor.startsWith("_")) continue;
-      for (const acc of (entry as { accept: Array<{ facts?: Array<{ var: string; value?: string }> }> }).accept) {
-        for (const f of acc.facts ?? []) {
-          vars.add(f.var);
-          if (f.value) vars.add(f.value);
+    for (const page of CRF_LAB_PAGES) {
+      // Only this page's own answers (the free CRF's keys share the file).
+      const vars = new Set<string>();
+      for (const [anchor, entry] of Object.entries(answerKey)) {
+        if (!anchor.startsWith(`${page.formId}_`)) continue;
+        for (const acc of (entry as { accept: Array<{ facts?: Array<{ var: string; value?: string }> }> }).accept) {
+          for (const f of acc.facts ?? []) {
+            vars.add(f.var);
+            if (f.value) vars.add(f.value);
+          }
         }
       }
-    }
-    for (const page of CRF_LAB_PAGES) {
       for (const b of getGuidedBlanks(page.formId)) {
         const json = JSON.stringify({ ...b, id: "", anchorId: "", label: "" });
         for (const v of vars) expect(json).not.toContain(v);

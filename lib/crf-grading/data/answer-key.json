@@ -589,6 +589,46 @@
   ],
   "F08": [
    "VS"
+  ],
+  "P02": [
+   "DS",
+   "IE"
+  ],
+  "P03": [
+   "DM"
+  ],
+  "P04": [
+   "VS"
+  ],
+  "P05": [
+   "VS"
+  ],
+  "P06": [
+   "MH"
+  ],
+  "P07": [
+   "AE"
+  ],
+  "P08": [
+   "AE"
+  ],
+  "P09": [
+   "CM"
+  ],
+  "P10": [
+   "CM"
+  ],
+  "P11": [
+   "DS"
+  ],
+  "D01": [
+   "EX"
+  ],
+  "D02": [
+   "DV"
+  ],
+  "D03": [
+   "PR"
   ]
  },
  "_consistencyGroups": {
@@ -627,6 +667,2111 @@
   "VSSTAT": "VS",
   "VSTESTCD": "VS",
   "VSDTC": "VS",
-  "VSTPT": "VS"
+  "VSTPT": "VS",
+  "VSPOS": "VS",
+  "IECAT": "IE",
+  "IETESTCD": "IE",
+  "IETEST": "IE",
+  "IEORRES": "IE",
+  "MHTERM": "MH",
+  "MHSTDTC": "MH",
+  "MHENRTPT": "MH",
+  "MHENDTC": "MH",
+  "AETERM": "AE",
+  "AESTDTC": "AE",
+  "AEENDTC": "AE",
+  "AESEV": "AE",
+  "AESER": "AE",
+  "AEREL": "AE",
+  "AEACN": "AE",
+  "AEOUT": "AE",
+  "CMTRT": "CM",
+  "CMINDC": "CM",
+  "CMDOSE": "CM",
+  "CMDOSU": "CM",
+  "CMDOSFRQ": "CM",
+  "CMROUTE": "CM",
+  "CMSTDTC": "CM",
+  "CMENDTC": "CM",
+  "CMENRTPT": "CM",
+  "EXTRT": "EX",
+  "EXSTDTC": "EX",
+  "EXDOSE": "EX",
+  "EXDOSU": "EX",
+  "EXROUTE": "EX",
+  "DVTERM": "DV",
+  "DVSTDTC": "DV",
+  "DVCAT": "DV",
+  "PRTRT": "PR",
+  "PRSTDTC": "PR",
+  "PRINDC": "PR"
+ },
+ "P02_HDR_SUBJECT_ID": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P02_HDR_SITE_NO": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P02_HDR_VISIT": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     },
+     {
+      "var": "VISITNUM"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P02_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P02_INFORMED_CONSENT": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DSCAT",
+      "value": "PROTOCOL MILESTONE"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P02_HAS_THE_SUBJECT_SIGNED_THE": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DSTERM",
+      "value": "INFORMED CONSENT OBTAINED"
+     },
+     {
+      "var": "DSDECOD",
+      "value": "INFORMED CONSENT OBTAINED"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P02_DATE_INFORMED_CONSENT_SIGNED": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DSSTDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P02_DID_THE_SUBJECT_MEET_ALL": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P02_CRITERION_TYPE": {
+  "domain": "IE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "IECAT"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P02_CRITERION_NUMBER": {
+  "domain": "IE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "IETESTCD"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P02_CRITERION_DESCRIPTION": {
+  "domain": "IE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "IETEST"
+     },
+     {
+      "var": "IEORRES"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P03_HDR_SUBJECT_ID": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P03_HDR_SITE_NO": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P03_HDR_VISIT": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P03_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P03_DATE_OF_BIRTH": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "BRTHDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P03_AGE": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AGE"
+     },
+     {
+      "var": "AGEU",
+      "value": "YEARS"
+     }
+    ]
+   }
+  ],
+  "collected": false,
+  "status": "DRAFT"
+ },
+ "P03_SEX": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SEX"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P03_ETHNICITY": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "ETHNIC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P03_RACE": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "RACE"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P03_COUNTRY": {
+  "domain": "DM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "COUNTRY"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P04_HDR_SUBJECT_ID": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P04_HDR_SITE_NO": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P04_HDR_VISIT": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     },
+     {
+      "var": "VISITNUM"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P04_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P04_VITAL_SIGNS_NOT_DONE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSSTAT",
+      "value": "NOT DONE",
+      "ctx": {
+       "VSTESTCD": "VSALL"
+      }
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P04_DATE_OF_MEASUREMENT": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P04_POSITION": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSPOS"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P04_HEIGHT": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "HEIGHT"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "value": "CM"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P04_WEIGHT": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "WEIGHT"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "value": "KG"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P04_SYSTOLIC_BLOOD_PRESSURE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "SYSBP"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "value": "MMHG"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P04_DIASTOLIC_BLOOD_PRESSURE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "DIABP"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "value": "MMHG"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P04_PULSE_RATE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "PULSE"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "value": "BEATS/MIN"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P04_TEMPERATURE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "TEMP"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "value": "C"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P05_HDR_SUBJECT_ID": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P05_HDR_SITE_NO": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P05_HDR_VISIT": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     },
+     {
+      "var": "VISITNUM"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P05_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P05_VITAL_SIGNS_NOT_DONE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSSTAT",
+      "value": "NOT DONE",
+      "ctx": {
+       "VSTESTCD": "VSALL"
+      }
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P05_DATE_OF_MEASUREMENT": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P05_POSITION": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSPOS"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P05_HEIGHT": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "HEIGHT"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "value": "CM"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P05_WEIGHT": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "WEIGHT"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "value": "KG"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P05_SYSTOLIC_BLOOD_PRESSURE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "SYSBP"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "value": "MMHG"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P05_DIASTOLIC_BLOOD_PRESSURE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "DIABP"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "value": "MMHG"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P05_PULSE_RATE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "PULSE"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "value": "BEATS/MIN"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P05_TEMPERATURE": {
+  "domain": "VS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VSORRES",
+      "ctx": {
+       "VSTESTCD": "TEMP"
+      }
+     },
+     {
+      "var": "VSORRESU",
+      "value": "C"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P06_HDR_SUBJECT_ID": {
+  "domain": "MH",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P06_HDR_SITE_NO": {
+  "domain": "MH",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P06_HDR_VISIT": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P06_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P06_DOES_THE_SUBJECT_HAVE_ANY": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P06_CONDITION_DIAGNOSIS": {
+  "domain": "MH",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "MHTERM"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P06_START_DATE": {
+  "domain": "MH",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "MHSTDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P06_ONGOING": {
+  "domain": "MH",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "MHENRTPT",
+      "value": "ONGOING"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P06_END_DATE": {
+  "domain": "MH",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "MHENDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P07_HDR_SUBJECT_ID": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P07_HDR_SITE_NO": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P07_HDR_VISIT": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P07_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P07_DID_THE_SUBJECT_HAVE_ANY": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P07_ADVERSE_EVENT": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AETERM"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P07_START_DATE": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AESTDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P07_END_DATE": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AEENDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P07_SEVERITY": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AESEV"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P07_SERIOUS": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AESER"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P07_RELATED_TO_STUDY_DRUG": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AEREL"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P07_ACTION_TAKEN": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AEACN"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P07_OUTCOME": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AEOUT"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P08_HDR_SUBJECT_ID": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P08_HDR_SITE_NO": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P08_HDR_VISIT": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P08_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P08_ADVERSE_EVENT": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AETERM"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P08_START_DATE": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AESTDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P08_END_DATE": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AEENDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P08_SEVERITY": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AESEV"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P08_SERIOUS": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AESER"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P08_RELATED_TO_STUDY_DRUG": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AEREL"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P08_ACTION_TAKEN": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AEACN"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P08_OUTCOME": {
+  "domain": "AE",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "AEOUT"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P09_HDR_SUBJECT_ID": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P09_HDR_SITE_NO": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P09_HDR_VISIT": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P09_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P09_DID_THE_SUBJECT_TAKE_ANY": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P09_MEDICATION_NAME": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMTRT"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P09_INDICATION": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMINDC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P09_DOSE": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMDOSE"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P09_UNIT": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMDOSU"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P09_FREQUENCY": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMDOSFRQ"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P09_ROUTE": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMROUTE"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P09_START_DATE": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMSTDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P09_END_DATE": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMENDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P09_ONGOING": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMENRTPT",
+      "value": "ONGOING"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P10_HDR_SUBJECT_ID": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P10_HDR_SITE_NO": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P10_HDR_VISIT": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P10_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P10_MEDICATION_NAME": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMTRT"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P10_INDICATION": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMINDC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P10_DOSE": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMDOSE"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P10_UNIT": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMDOSU"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P10_FREQUENCY": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMDOSFRQ"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P10_ROUTE": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMROUTE"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P10_START_DATE": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMSTDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P10_END_DATE": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMENDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P10_ONGOING": {
+  "domain": "CM",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "CMENRTPT",
+      "value": "ONGOING"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P11_HDR_SUBJECT_ID": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P11_HDR_SITE_NO": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P11_HDR_VISIT": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     },
+     {
+      "var": "VISITNUM"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P11_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P11_STUDY_DISPOSITION": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DSCAT",
+      "value": "DISPOSITION EVENT"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P11_DID_THE_SUBJECT_COMPLETE_THE": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DSDECOD",
+      "value": "COMPLETED"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "P11_DATE_OF_COMPLETION_OR": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DSSTDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P11_PRIMARY_REASON_FOR": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DSDECOD"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "P11_IF_OTHER_SPECIFY": {
+  "domain": "DS",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DSTERM"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "D01_HDR_SUBJECT_ID": {
+  "domain": "EX",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D01_HDR_SITE_NO": {
+  "domain": "EX",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D01_HDR_VISIT": {
+  "domain": "EX",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     },
+     {
+      "var": "VISITNUM"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D01_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D01_DRUG_NAME": {
+  "domain": "EX",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "EXTRT"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "D01_DATE_OF_DOSE": {
+  "domain": "EX",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "EXSTDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "D01_DOSE": {
+  "domain": "EX",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "EXDOSE"
+     },
+     {
+      "var": "EXDOSU",
+      "value": "MG"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "D01_ROUTE": {
+  "domain": "EX",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "EXROUTE"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "D01_COMMENTS": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D02_HDR_SUBJECT_ID": {
+  "domain": "DV",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D02_HDR_SITE_NO": {
+  "domain": "DV",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D02_HDR_VISIT": {
+  "domain": "DV",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     },
+     {
+      "var": "VISITNUM"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D02_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D02_ANY_DEVIATION": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D02_DEVIATION_DESCRIPTION": {
+  "domain": "DV",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DVTERM"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "D02_DEVIATION_DATE": {
+  "domain": "DV",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DVSTDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "D02_CATEGORY": {
+  "domain": "DV",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "DVCAT"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "D03_HDR_SUBJECT_ID": {
+  "domain": "PR",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SUBJID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D03_HDR_SITE_NO": {
+  "domain": "PR",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "SITEID"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D03_HDR_VISIT": {
+  "domain": "PR",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "var": "VISIT"
+     },
+     {
+      "var": "VISITNUM"
+     }
+    ]
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D03_HDR_VISIT_DATE": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
+ },
+ "D03_PROCEDURE_NAME": {
+  "domain": "PR",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "PRTRT"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "D03_DATE_PERFORMED": {
+  "domain": "PR",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "PRSTDTC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "D03_INDICATION": {
+  "domain": "PR",
+  "accept": [
+   {
+    "facts": [
+     {
+      "var": "PRINDC"
+     }
+    ]
+   }
+  ],
+  "collected": true,
+  "status": "DRAFT"
+ },
+ "D03_COMMENTS": {
+  "domain": null,
+  "accept": [
+   {
+    "notSubmitted": true
+   }
+  ],
+  "collected": null,
+  "status": "DRAFT"
  }
 }

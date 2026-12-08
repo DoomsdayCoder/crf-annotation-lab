@@ -4,7 +4,6 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CrfAnnotationPanel } from "@/components/crf/crf-annotation-panel";
-import type { CrfLabPage } from "@/lib/crf-lab/pages";
 import type { CrfFormData } from "@/lib/types/crf-annotation";
 
 /**
@@ -20,41 +19,36 @@ import type { CrfFormData } from "@/lib/types/crf-annotation";
 const LESSON_MARKDOWN = "Learn to annotate the DM demographics page.";
 
 const F03_FORM: CrfFormData = {
-  formId: "F03",
-  number: 3,
+  formId: "P03",
+  number: 2,
   title: "Demographics",
   instructions: "Complete all fields.",
   header: ["SUBJECT_ID"],
   sections: [
     {
       type: "fieldTable",
-      rows: [{ label: "Sex at birth", anchorId: "F03_SEX", input: { kind: "text" } }],
+      rows: [{ label: "Sex at birth", anchorId: "P03_SEX", input: { kind: "text" } }],
     },
   ],
-};
-
-const PAGE: CrfLabPage = {
-  formId: "F03",
-  title: "Demographics",
-  domains: ["DM"],
-  instructions: [LESSON_MARKDOWN],
 };
 
 function render(): string {
   return renderToStaticMarkup(
     createElement(CrfAnnotationPanel, {
-      page: PAGE,
       forms: [F03_FORM],
       ruleRefs: {},
-      initialReport: {
-        formId: "F03",
-        score: { overall: 0, l1: 0, l2Hard: 0, l2SoftAndL3: 0, l1Total: 1 },
-        mapping: [{ anchorId: "F03_SEX", result: "missing", facts: [] }],
-        parseErrors: [],
-        conventions: [],
-        layout: [],
-      },
-      fieldNames: { F03_SEX: "Sex at birth" },
+      initialReports: [
+        {
+          formId: "P03",
+          score: { overall: 0, l1: 0, l2Hard: 0, l2SoftAndL3: 0, l1Total: 1 },
+          mapping: [{ anchorId: "P03_SEX", result: "missing", facts: [] }],
+          parseErrors: [],
+          conventions: [],
+          layout: [],
+        },
+      ],
+      fieldNames: { P03_SEX: "Sex at birth" },
+      pageTitles: { P03: "Page 3: Demographics" },
     })
   );
 }
@@ -143,16 +137,25 @@ describe("CrfAnnotationPanel -- initial render", () => {
     expect(html).not.toContain("What to annotate");
   });
 
-  it("left panel shows the report at 0% with every expected field missing before any submit", () => {
+  it("left panel shows the grade at 0% and one accordion item per CRF section before any submit", () => {
     expect(html).not.toContain("Submit your annotations to see");
     const report = html.slice(html.indexOf('aria-label="Grading report"'));
     expect(report).toContain('<span class="insp__pct">0%</span>');
     expect(report).toContain("0 / 1 mapped");
-    expect(report).toContain('<li class="insp__row insp__row--missing" data-anchor="F03_SEX" data-status="missing">');
-    expect(report).toContain('<div class="insp__label">Sex at birth</div>');
-    expect(report).toContain('data-show-anchor="F03_SEX"');
-    expect(report).not.toContain("rpt__hint");
-    expect(report).not.toContain("Nothing to grade on this page");
+    expect(countOccurrences(report, 'data-slot="accordion-item"')).toBe(7);
+    for (const title of [
+      "Enrollment",
+      "Demographics",
+      "Vital Signs",
+      "Medical History",
+      "Adverse Events",
+      "Con Meds",
+      "End of Study",
+    ]) {
+      expect(report).toContain(`<span class="insp__group-title">${title}</span>`);
+    }
+    // Every item starts collapsed; no domain codes in the headings.
+    expect(report).not.toContain('data-slot="accordion-content"');
   });
 
   it("left panel is static: no collapse toggle and no Instructions label", () => {

@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollAreaContent, ScrollBar } from "@/components/ui/scroll-area";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { cn } from "@/lib/utils";
-import { buildCrfReportHtml, crfReportTitle } from "@/lib/crf-annotation-workspace";
 import { renderForm } from "@/lib/crf-trainer/crf/renderer.js";
 import { buildSnapshot } from "@/lib/crf-trainer/crf/geometry.js";
 import type { CrfLabPage } from "@/lib/crf-lab/pages";
@@ -25,7 +25,6 @@ import type {
   CrfGeometry,
   CrfGuidedBlank,
   CrfRect,
-  CrfRuleCatalog,
   CrfSubmitResponse,
 } from "@/lib/types/crf-annotation";
 
@@ -36,7 +35,8 @@ import "@/components/crf/styles/report.css";
 import "@/components/crf/styles/crf-annotation-tokens.css";
 import "@/components/crf/styles/guided.css";
 
-const BLANK_WARNING_MESSAGE = "Fill in at least one box before submitting.";
+const BLANK_WARNING_MESSAGE =
+  "You haven't placed any annotations yet — add at least one before submitting.";
 const SUBMIT_ERROR_MESSAGE = "Couldn't grade your answers — try again.";
 
 const STATUS_TEXT: Record<GuidedBoxStatus, string> = {
@@ -61,9 +61,6 @@ export interface CrfGuidedPanelProps {
   page: CrfLabPage;
   form: CrfFormData;
   blanks: CrfGuidedBlank[];
-  ruleRefs: CrfRuleCatalog;
-  /** Plain field names the report's "?" hints reveal. */
-  fieldNames: Record<string, string>;
 }
 
 interface Mounted {
@@ -145,14 +142,13 @@ function blankTitle(b: CrfGuidedBlank): string {
  * size and MSG style come from the server (lib/crf-grading/guided.ts) and
  * the student can only type into them. Submit sends the typed boxes as
  * ordinary annotations to the same stateless grading endpoint, then marks
- * every box right or wrong and opens the usual report.
+ * every box right or wrong (outline and mark) on the page itself.
  *
  * Draft text is kept in localStorage under its own key, separate from the
  * free-mode draft, so the two modes never overwrite each other.
  */
-export function CrfGuidedPanel({ page, form, blanks, ruleRefs, fieldNames }: CrfGuidedPanelProps) {
+export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const reportBodyRef = useRef<HTMLDivElement | null>(null);
   const inputRefs = useRef(new Map<string, HTMLInputElement>());
   const [initialForm] = useState(form);
   const formId = page.formId;
@@ -162,22 +158,13 @@ export function CrfGuidedPanel({ page, form, blanks, ruleRefs, fieldNames }: Crf
   const [statuses, setStatuses] = useState<Record<string, GuidedBoxStatus>>({});
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
-  const [blankWarning, setBlankWarning] = useState(false);
   const [score, setScore] = useState<number | null>(null);
-  const [reportVisible, setReportVisible] = useState(false);
-  const [reportIsOpen, setReportIsOpen] = useState(false);
-  const [reportTitle, setReportTitle] = useState("");
 
   const numberOf = useMemo(() => {
     const map = new Map<string, number>();
     blanks.forEach((b, i) => map.set(b.id, i + 1));
     return map;
   }, [blanks]);
-
-  const formsById = useMemo(
-    () => ({ [initialForm.formId]: { number: initialForm.number, title: initialForm.title } }),
-    [initialForm]
-  );
 
   // Render the CRF page once, add the locked-box layer, measure the anchors
   // and place the boxes. Re-placed when the page resizes (fonts loading).
@@ -224,15 +211,6 @@ export function CrfGuidedPanel({ page, form, blanks, ruleRefs, fieldNames }: Crf
     };
   }, [initialForm, blanks, formId]);
 
-  useEffect(() => {
-    if (!reportIsOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setReportIsOpen(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [reportIsOpen]);
-
   const setValue = useCallback(
     (id: string, text: string) => {
       setValues((prev) => {
@@ -246,7 +224,6 @@ export function CrfGuidedPanel({ page, form, blanks, ruleRefs, fieldNames }: Crf
         delete next[id];
         return next;
       });
-      setBlankWarning(false);
     },
     [formId]
   );
@@ -269,14 +246,13 @@ export function CrfGuidedPanel({ page, form, blanks, ruleRefs, fieldNames }: Crf
     if (pending || !mounted) return;
     const annotations = guidedAnnotations(formId, blanks, values, mounted.rects);
     if (annotations.length === 0) {
-      setBlankWarning(true);
+      toast(BLANK_WARNING_MESSAGE);
       return;
     }
     const geometry = {
       [formId]: buildSnapshot(mounted.pageEl, formId, annotations).geometry as CrfGeometry,
     };
     setError(false);
-    setBlankWarning(false);
     setPending(true);
     try {
       const response = await fetchWithTimeout(`/api/crf/${encodeURIComponent(formId)}/grade`, {
@@ -292,37 +268,12 @@ export function CrfGuidedPanel({ page, form, blanks, ruleRefs, fieldNames }: Crf
       markGuidedChecked(formId);
       const report = data.reports.find((r) => r.formId === formId);
       if (report) setStatuses(guidedStatuses(blanks, values, report, page.domains));
-      if (reportBodyRef.current) {
-        reportBodyRef.current.innerHTML = buildCrfReportHtml(data.reports, formsById, ruleRefs, fieldNames);
-      }
-      setReportTitle(crfReportTitle(data.reports, formsById, data.score));
       setScore(data.score);
-      setReportVisible(true);
-      requestAnimationFrame(() => setReportIsOpen(true));
     } catch {
       setError(true);
     } finally {
       setPending(false);
     }
-  }
-
-  /** "Show on page" in the report: a field scrolls into view and flashes;
-   *  a box gets focus. */
-  function onReportBodyClick(e: MouseEvent<HTMLDivElement>) {
-    const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-show-anchor], [data-show-ann]");
-    if (!btn) return;
-    const { showAnchor, showAnn } = btn.dataset;
-    if (showAnn && inputRefs.current.has(showAnn)) {
-      focusBox(showAnn);
-      return;
-    }
-    const viewport = viewportRef.current;
-    if (!showAnchor || !viewport) return;
-    const target = viewport.querySelector<HTMLElement>(`[data-anchor-id="${CSS.escape(showAnchor)}"]`);
-    if (!target) return;
-    target.scrollIntoView({ block: "center", behavior: "smooth" });
-    target.classList.add("is-highlight");
-    setTimeout(() => target.classList.remove("is-highlight"), 1800);
   }
 
   const counts = useMemo(() => {
@@ -399,7 +350,6 @@ export function CrfGuidedPanel({ page, form, blanks, ruleRefs, fieldNames }: Crf
             </span>
           </div>
 
-          {blankWarning && <p className="px-4 text-xs text-muted-foreground">{BLANK_WARNING_MESSAGE}</p>}
           {error && <p className="px-4 text-xs text-destructive">{SUBMIT_ERROR_MESSAGE}</p>}
 
           <ScrollArea className="viewport min-h-0 flex-1">
@@ -475,29 +425,6 @@ export function CrfGuidedPanel({ page, form, blanks, ruleRefs, fieldNames }: Crf
           </>,
           mounted.layerEl
         )}
-
-      <aside
-        className={cn("report-panel", reportIsOpen && "is-open")}
-        hidden={!reportVisible}
-        aria-label="Grading report"
-      >
-        <div className="report-panel__head">
-          <h2>{reportTitle}</h2>
-          <button
-            type="button"
-            className="report-panel__close"
-            aria-label="Close report"
-            onClick={() => setReportIsOpen(false)}
-          >
-            ×
-          </button>
-        </div>
-        <ScrollArea className="report-panel__body min-h-0 flex-1">
-          <ScrollAreaContent>
-            <div ref={reportBodyRef} className="p-4" onClick={onReportBodyClick} />
-          </ScrollAreaContent>
-        </ScrollArea>
-      </aside>
     </div>
   );
 }

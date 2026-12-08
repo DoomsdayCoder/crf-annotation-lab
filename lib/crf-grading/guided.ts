@@ -30,13 +30,14 @@ interface FormRow {
 
 function fieldLabels(formId: string): Map<string, string> {
   const labels = new Map<string, string>();
-  const form = (formsData.forms as Array<{ formId: string; sections: Array<{ rows?: FormRow[]; columns?: Array<{ anchorId?: string; header?: string }> }> }>).find(
+  const form = (formsData.forms as Array<{ formId: string; sections: Array<{ rows?: FormRow[] | number; columns?: Array<{ anchorId?: string; header?: string }> }> }>).find(
     (f) => f.formId === formId
   );
   if (!form) return labels;
   for (const [key, label] of Object.entries(HEADER_LABELS)) labels.set(`${formId}_HDR_${key}`, label);
   for (const section of form.sections) {
-    for (const row of section.rows ?? []) {
+    // A log table's `rows` is a count, not a list of fields.
+    for (const row of Array.isArray(section.rows) ? section.rows : []) {
       if (row.anchorId && row.label) labels.set(row.anchorId, row.label);
     }
     for (const col of section.columns ?? []) {

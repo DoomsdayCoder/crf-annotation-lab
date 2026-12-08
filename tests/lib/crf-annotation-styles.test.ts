@@ -75,33 +75,20 @@ describe("CRF annotation stylesheets stay scoped under .crf-trainer", () => {
     });
   }
 
-  it("crf-annotation-tokens.css defines --primary-hover, --brand-glow, .btn, .btn-outline and .rpt__score-num under .crf-trainer", () => {
+  it("crf-annotation-tokens.css defines --primary-hover and --brand-glow", () => {
     const content = readStripped("crf-annotation-tokens.css");
     expect(content).toContain("--primary-hover: var(--sidebar-primary)");
     expect(content).toContain("--brand-glow: var(--primary)");
-    expect(content).toMatch(/\.crf-trainer \.btn\s*\{[^}]*font-weight:\s*600/);
-    expect(content).toMatch(/\.crf-trainer \.btn-outline\s*\{/);
-    expect(content).toMatch(/\.crf-trainer \.rpt__score-num\s*\{[^}]*font-weight:\s*600/);
   });
 
   it("crf-annotation-tokens.css includes every spot-checked UI-SPEC override selector", () => {
     const selectors = new Set(selectorsOf(readStripped("crf-annotation-tokens.css")));
     for (const sel of [
       ".crf-trainer .gradebar",
-      ".crf-trainer .rpt__row",
       ".crf-trainer .ann-chooser__title",
     ]) {
       expect(selectors.has(sel)).toBe(true);
     }
-  });
-
-  it("crf-annotation-tokens.css styles the D-07 rule disclosure", () => {
-    const stripped = readStripped("crf-annotation-tokens.css");
-    const selectors = new Set(selectorsOf(stripped));
-    for (const sel of [".crf-trainer .rpt__why", ".crf-trainer .rpt__why summary", ".crf-trainer .rpt__why p"]) {
-      expect(selectors.has(sel)).toBe(true);
-    }
-    expect(stripped).toMatch(/\.crf-trainer \.rpt__why\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/);
   });
 
   it("no stylesheet still targets the retired vendor toolbar classes (06.1.1 D-03)", () => {

@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollAreaContent, ScrollBar } from "@/components/ui/scroll-area";
@@ -24,19 +19,16 @@ import {
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { isBlankCrfSubmission } from "@/lib/crf-annotation-submission";
 import { pickLessonForms } from "@/lib/crf-annotation-workspace";
-import {
-  buildCrfInspectorHtml,
-  type CrfInspectorFilter,
-  type CrfInspectorTab,
-} from "@/lib/crf-annotation-inspector";
+import { CrfInspector, type CrfLocateTarget } from "@/components/crf/crf-inspector";
+import { buildCrfInspectorModel } from "@/lib/crf-annotation-inspector";
 import { createStore } from "@/lib/crf-trainer/annotate/store.js";
 import { mountLayer } from "@/lib/crf-trainer/annotate/layer.js";
 import { inferAnchor } from "@/lib/crf-trainer/annotate/anchoring.js";
-import { renderForm } from "@/lib/crf-trainer/crf/renderer.js";
+import { renderCover, renderForm } from "@/lib/crf-trainer/crf/renderer.js";
 import { buildSnapshot, measureAnchors } from "@/lib/crf-trainer/crf/geometry.js";
 import { placementFix } from "@/lib/crf-lab/placement";
 import { loadDraft, saveDraft } from "@/lib/crf-lab/drafts";
-import type { CrfLabPage } from "@/lib/crf-lab/pages";
+import { FREE_CRF, freeSectionOf, type FreeCrfConfig } from "@/lib/crf-lab/free-crf";
 import type {
   CrfAnnotation,
   CrfAnnotationStyle,
@@ -66,30 +58,23 @@ const SUBMIT_ERROR_MESSAGE = "Couldn't grade your submission — try again.";
 const PLACEMENT_MESSAGE =
   "Annotations go right next to the field they describe, not in the margins: the box was moved back.";
 
-/** Highlights the left-panel row of the selected annotation's field (or
- *  clears it), and scrolls it into view when asked. */
-function markActiveRow(body: HTMLElement | null, anchorId: string | null, scroll: boolean) {
-  if (!body) return;
-  body.querySelectorAll(".insp__row.is-active").forEach((el) => el.classList.remove("is-active"));
-  if (!anchorId) return;
-  const row = body.querySelector<HTMLElement>(`.insp__row[data-anchor="${CSS.escape(anchorId)}"]`);
-  if (!row) return;
-  row.classList.add("is-active");
-  if (scroll && row.offsetParent) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
-}
-
 export interface CrfAnnotationPanelProps {
-  page: CrfLabPage;
+  /** The CRF's annotated pages, in order (the cover is added here). */
   forms: CrfFormData[];
   ruleRefs: CrfRuleCatalog;
-  /** Shown before any submit: every expected field as missing, at 0%. */
-  initialReport: CrfReportView;
-  /** Plain field names the report's "?" hints reveal. */
+  /** Shown before any submit: every page's expected fields as missing, at 0%. */
+  initialReports: CrfReportView[];
+  /** Plain field names by anchor id, for the left panel's rows. */
   fieldNames: Record<string, string>;
+  /** Form id -> heading above that page's rows in the left panel. */
+  pageTitles: Record<string, string>;
+  /** Which CRF this is (cover, sections, draft key, grading id). Default: the real free CRF. */
+  crf?: FreeCrfConfig;
 }
 
 /**
- * The CRF-annotation workspace for one lab page.
+ * The free CRF-annotation workspace: the whole multi-page CRF in one scroll,
+ * one Submit for all of it.
  *
  * This component is a MOUNT WRAPPER around the ported vendor UI
  * (lib/crf-trainer/{crf,annotate,ui}/), not a React rewrite and not an
@@ -101,23 +86,23 @@ export interface CrfAnnotationPanelProps {
  * layer.js itself stays untouched.
  *
  * Drafts are saved to browser localStorage on every store change
- * (lib/crf-lab/drafts.ts) and restored on mount. Submit posts to
- * /api/crf/[formId]/grade, which grades and stores nothing.
+ * (lib/crf-lab/drafts.ts) and restored on mount. Submit posts every page to
+ * /api/crf/free/grade, which grades and stores nothing.
  *
  * The answer key is never present here: this component imports only
  * client-safe types and the vendor UI/pure workspace helpers, never
  * anything from `lib/crf-grading` (tests/lib/crf-boundary.test.ts).
  */
 export function CrfAnnotationPanel({
-  page,
   forms,
   ruleRefs,
-  initialReport,
+  initialReports,
   fieldNames,
+  pageTitles,
+  crf = FREE_CRF,
 }: CrfAnnotationPanelProps) {
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const reportBodyRef = useRef<HTMLDivElement | null>(null);
   const storeRef = useRef<CrfStore | null>(null);
   const pagesRef = useRef<Array<{ formId: string; pageEl: HTMLElement }>>([]);
 
@@ -126,10 +111,9 @@ export function CrfAnnotationPanel({
   const toolbarFacadeRef = useRef<CrfToolbarFacade | null>(null);
 
   // Captured once -- stable identities so the vendor DOM is never remounted
-  // by a re-render; the page passes key={page.formId}, so navigating to a
-  // different page remounts this component with fresh inputs instead.
+  // by a re-render.
   const [initialForms] = useState(forms);
-  const formId = page.formId;
+  const [config] = useState(crf);
 
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
@@ -139,17 +123,27 @@ export function CrfAnnotationPanel({
   const [flashMessage, setFlashMessage] = useState("");
   const [toolbarStyle, setToolbarStyle] = useState<CrfAnnotationStyle>(DEFAULT_CRF_STYLE);
 
-  // The report before any submit: 0%, every expected field missing.
-  const [initialReportHtml] = useState(() =>
-    buildCrfInspectorHtml(initialReport, ruleRefs, fieldNames)
-  );
-  // Open tab / filter pill and the row of the selected annotation, kept
-  // across submits (each submit re-renders the panel's HTML).
-  const viewRef = useRef<{ tab: CrfInspectorTab; filter: CrfInspectorFilter }>({
-    tab: "mapping",
-    filter: "all",
+  // The grade before any submit: 0%, every expected field missing. Each
+  // submit replaces it with the graded reports of all pages.
+  const [result, setResult] = useState<{ reports: CrfReportView[]; overall: number }>({
+    reports: initialReports,
+    overall: 0,
   });
-  const activeAnchorRef = useRef<string | null>(null);
+  const model = useMemo(
+    () =>
+      buildCrfInspectorModel({
+        reports: result.reports,
+        overall: result.overall,
+        sections: config.sections,
+        pageTitles,
+        rules: ruleRefs,
+        fieldNames,
+      }),
+    [result, config, pageTitles, ruleRefs, fieldNames]
+  );
+  // The field of the selected annotation, and the accordion items that are open.
+  const [activeAnchor, setActiveAnchor] = useState<string | null>(null);
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
 
   // Mount lifecycle: renderer, store, one layer per authored page, the
   // revisit pre-load, and the keyboard shortcuts. Runs once per
@@ -197,7 +191,7 @@ export function CrfAnnotationPanel({
     };
 
     // No database: the draft is restored from (and saved to) localStorage.
-    const initialPrior = loadDraft(formId);
+    const initialPrior = loadDraft(config.draftKey, config.formIds);
     if (initialPrior) {
       try {
         store.importAll({ version: 1, forms: initialPrior });
@@ -206,7 +200,17 @@ export function CrfAnnotationPanel({
       }
     }
 
-    viewport.innerHTML = initialForms.map((form) => renderForm(form, {})).join("");
+    // The cover is drawn as a full-size page (gutters included) so it lines up
+    // with the annotated pages; it has no form id, so it is never annotated.
+    const cover = renderCover(config.cover)
+      .replace("page page--plain", "page")
+      .replace(
+        '<div class="page__content crf">',
+        '<div class="page__gutter page__gutter--left" aria-hidden="true"></div><div class="page__content crf">'
+      )
+      .replace(/<\/div><\/article>$/, '</div><div class="page__gutter page__gutter--right" aria-hidden="true"></div></article>');
+    viewport.innerHTML =
+      cover + initialForms.map((form) => renderForm(form, config.chrome)).join("");
 
     let disposed = false;
     let flashTimer: ReturnType<typeof setTimeout> | undefined;
@@ -278,7 +282,7 @@ export function CrfAnnotationPanel({
 
     const unsubscribe = store.subscribe(() => {
       queueFix();
-      saveDraft(formId, store.exportAll().forms as CrfAnnotationsByForm);
+      saveDraft(store.exportAll().forms as CrfAnnotationsByForm, config.draftKey, config.formIds);
     });
 
     const pageEls = Array.from(viewport.querySelectorAll<HTMLElement>(".page[data-form-id]"));
@@ -294,8 +298,13 @@ export function CrfAnnotationPanel({
           toolbar,
           onSelect: (a: CrfAnnotation | null) => {
             setHasSelection(!!a);
-            activeAnchorRef.current = a?.anchorId ?? null;
-            markActiveRow(reportBodyRef.current, activeAnchorRef.current, true);
+            // An option's annotation counts for its field's row.
+            const field = a?.anchorId ? a.anchorId.split("__")[0] : null;
+            setActiveAnchor(field);
+            const section = field ? freeSectionOf(field, config.sections) : undefined;
+            if (section) {
+              setOpenGroups((open) => (open.includes(section.id) ? open : [...open, section.id]));
+            }
             const reflected = reflectCrfSelectionStyle(liveToolbarRef, a);
             if (reflected) setToolbarStyle(reflected);
           },
@@ -320,7 +329,7 @@ export function CrfAnnotationPanel({
       storeRef.current = null;
       pagesRef.current = [];
     };
-  }, [initialForms, formId]);
+  }, [initialForms, config]);
 
 
   // Component-level toolbar handlers (D-03/D-04). Ref access is legal here
@@ -345,7 +354,7 @@ export function CrfAnnotationPanel({
     if (!store) return;
 
     const allForms = store.exportAll().forms as CrfAnnotationsByForm;
-    const submissionForms = pickLessonForms(allForms, [formId]);
+    const submissionForms = pickLessonForms(allForms, config.formIds);
 
     if (isBlankCrfSubmission(submissionForms)) {
       toast(BLANK_WARNING_MESSAGE);
@@ -361,7 +370,7 @@ export function CrfAnnotationPanel({
     setPending(true);
     try {
       const response = await fetchWithTimeout(
-        `/api/crf/${encodeURIComponent(formId)}/grade`,
+        `/api/crf/${config.id}/grade`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -373,16 +382,7 @@ export function CrfAnnotationPanel({
         return;
       }
       const data = (await response.json()) as CrfSubmitResponse;
-      const report = data.reports.find((r) => r.formId === formId) ?? data.reports[0];
-      if (reportBodyRef.current && report) {
-        reportBodyRef.current.innerHTML = buildCrfInspectorHtml(
-          report,
-          ruleRefs,
-          fieldNames,
-          viewRef.current
-        );
-        markActiveRow(reportBodyRef.current, activeAnchorRef.current, false);
-      }
+      setResult({ reports: data.reports, overall: data.score });
     } catch {
       setError(true);
     } finally {
@@ -390,59 +390,26 @@ export function CrfAnnotationPanel({
     }
   }
 
-  /** Tabs, filter pills, field rows (scroll to the field on the CRF and
-   *  select its annotation, if any) and Locate buttons. */
-  function onReportBodyClick(e: MouseEvent<HTMLDivElement>) {
-    const el = e.target as HTMLElement;
-    const root = reportBodyRef.current?.querySelector<HTMLElement>(".insp");
+  /** A field row: scroll to the field on the CRF and select its annotation, if any. */
+  function onRowClick(anchorId: string) {
+    flashTarget(`[data-anchor-id="${CSS.escape(anchorId)}"]`);
+    const store = storeRef.current;
+    const formId = anchorId.split("_")[0];
+    const idx = pagesRef.current.findIndex((p) => p.formId === formId);
+    const ann = store
+      ? (store.list(formId) as CrfAnnotation[]).find((a) => a.anchorId?.split("__")[0] === anchorId)
+      : undefined;
+    if (ann && idx >= 0) layersRef.current[idx]?.select(ann.id);
+  }
 
-    const tabBtn = el.closest<HTMLElement>("[data-tab]");
-    if (tabBtn && root) {
-      const tab = tabBtn.dataset.tab as CrfInspectorTab;
-      viewRef.current.tab = tab;
-      root.querySelectorAll<HTMLElement>("[data-tab]").forEach((b) =>
-        b.setAttribute("aria-selected", String(b.dataset.tab === tab))
-      );
-      root.querySelectorAll<HTMLElement>("[data-panel]").forEach((p) => {
-        p.hidden = p.dataset.panel !== tab;
-      });
-      return;
-    }
-
-    const pillBtn = el.closest<HTMLElement>("[data-filter]");
-    if (pillBtn && root && pillBtn !== root) {
-      const filter = pillBtn.dataset.filter as CrfInspectorFilter;
-      viewRef.current.filter = filter;
-      root.dataset.filter = filter;
-      root.querySelectorAll<HTMLElement>("button[data-filter]").forEach((b) =>
-        b.setAttribute("aria-pressed", String(b.dataset.filter === filter))
-      );
-      return;
-    }
-
-    const fieldRow = el.closest<HTMLElement>(".insp__row[data-anchor]");
-    if (fieldRow && !el.closest("details")) {
-      const anchorId = fieldRow.dataset.anchor ?? "";
-      flashTarget(`[data-anchor-id="${CSS.escape(anchorId)}"]`);
-      const store = storeRef.current;
-      const idx = pagesRef.current.findIndex((p) => p.formId === formId);
-      const ann = store
-        ? (store.list(formId) as CrfAnnotation[]).find((a) => a.anchorId === anchorId)
-        : undefined;
-      if (ann && idx >= 0) layersRef.current[idx]?.select(ann.id);
-      return;
-    }
-
-    const btn = el.closest<HTMLElement>("[data-show-anchor], [data-show-ann]");
-    if (!btn) return;
-    const showAnchor = btn.dataset.showAnchor;
-    const showAnn = btn.dataset.showAnn;
+  /** Locate: scroll to a field or an annotation on the CRF and flash it. */
+  function onLocate({ anchorId, annId }: CrfLocateTarget) {
     flashTarget(
-      showAnchor
-      ? `[data-anchor-id="${CSS.escape(showAnchor)}"]`
-      : showAnn
-        ? `.ann[data-id="${CSS.escape(showAnn)}"]`
-        : null
+      anchorId
+        ? `[data-anchor-id="${CSS.escape(anchorId)}"]`
+        : annId
+          ? `.ann[data-id="${CSS.escape(annId)}"]`
+          : null
     );
   }
 
@@ -466,14 +433,17 @@ export function CrfAnnotationPanel({
           <ScrollArea className="flex min-w-[280px] flex-1 flex-col overflow-y-auto">
             <div className="flex-1 px-5 pb-5">
               {/* Starts at 0% with every expected field listed as missing;
-                  each submit replaces it imperatively (innerHTML). The
-                  initial HTML is a constant, so React never re-applies it. */}
-              <div
-                ref={reportBodyRef}
-                aria-label="Grading report"
-                onClick={onReportBodyClick}
-                dangerouslySetInnerHTML={{ __html: initialReportHtml }}
-              />
+                  each submit replaces the reports. */}
+              <div aria-label="Grading report">
+                <CrfInspector
+                  model={model}
+                  activeAnchor={activeAnchor}
+                  openGroups={openGroups}
+                  onOpenGroupsChange={setOpenGroups}
+                  onRowClick={onRowClick}
+                  onLocate={onLocate}
+                />
+              </div>
             </div>
           </ScrollArea>
         </div>

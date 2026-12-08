@@ -20,7 +20,8 @@
 .crf-trainer .guided-box__num {
   position: absolute; left: -7px; top: -8px;
   min-width: 14px; height: 14px; padding: 0 3px; border-radius: 7px;
-  background: var(--secondary, #333); color: var(--secondary-foreground, #fff);
+  /* Document colours, not theme tokens: the CRF sheet is white in both themes. */
+  background: rgb(17 24 39); color: rgb(255 255 255);
   font: 600 9px/14px var(--font-sans); text-align: center; pointer-events: none;
 }
 .crf-trainer .guided-box__status {

@@ -95,3 +95,27 @@ mapped value only once mapped, Locate button), fixed dark colour tokens. The "?"
 selects its annotation; selecting an annotation on the CRF highlights its row. Built by
 `lib/crf-annotation-inspector.ts`; the guided page keeps the old report. Dot/value colour follows
 the result (green correct, amber partial, red wrong), my reading of "emerald for mapped".
+
+## 2026-12-08: Free mode becomes one multi-page CRF
+
+User request (all five choices approved): instead of separate free pages, one CRF close to a real
+one: a cover page ("CRF annotation Lab", study LAB-101, read only) plus ten pages from the annotated
+reference PDF (Enrollment/Eligibility DS+IE, Demographics, Vital Signs x2, Medical History, Adverse
+Events x2, Con Meds x2, End of Study). Content and key come from the reference's `crf-annotated.json`.
+
+- **Grading:** one Submit for the whole CRF; score = mean of the ten pages; each accordion item shows
+  the mean of its own pages. A page with nothing on it still counts (it fails its domain-label rule),
+  so skipping pages is penalised.
+- **Data:** pages are forms P02-P11 in `forms.json` (page n of the CRF = P0n), keys in
+  `answer-key.json`, `IE` added to `validDomains`. The old free pages for F01/F03/F08 are gone; guided
+  mode keeps using F01/F03/F08 unchanged. Old free drafts are not carried over (nothing was live).
+- **Left panel:** same inspector, rows regrouped into a shadcn Accordion (`components/ui/accordion.tsx`,
+  hand-written in the shadcn Base UI style because the registry was unreachable) by CRF section, SUPP-- rows
+  would sit inside their parent section. Headings use plain names, not domain codes, so the panel doesn't
+  give the domains away. Rebuilt in React instead of an HTML string.
+- **Home:** the Free step's card opens `/lab` directly.
+- **Reference text the parser can't read** is keyed in a readable form: `DSTERM = DSDECOD = "X"` as two
+  boxes, `IEORRES = "N" ... / "Y" ...` as `IEORRES`, `MHENRTPT = "ONGOING" when Y` as
+  `MHENRTPT = "ONGOING"`, `SUBJID (see DM)` as `SUBJID`.
+- **Not done (not asked):** page navigation controls, continued pages numbering their log rows from 6
+  (the renderer numbers from 1; the table's note says "continued").

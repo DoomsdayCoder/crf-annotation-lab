@@ -10,7 +10,6 @@
   --crf-hair: #bbb;
   --crf-fill: #ededed; /* DERIVED grey boxes (Word fill EDEDED) */
   --crf-head: #dce6f1; /* header band, section rows, table headers (Word fill DCE6F1) */
-  --crf-new: #fff2cc;  /* new forms on the schedule (Word fill FFF2CC) */
   --crf-gutter: oklch(0.96 0.004 320);
   --crf-font: Arial, "Liberation Sans", Helvetica, sans-serif; /* the Word CRF is Arial */
 
@@ -77,21 +76,11 @@
 .crf-trainer .crf-log .n { width: 26px; text-align: center; }
 .crf-trainer .crf-log--wide th, .crf-trainer .crf-log--wide td { font-size: 10px; padding: 3px 3px; }
 .crf-trainer .crf-log--xwide th, .crf-trainer .crf-log--xwide td { font-size: 8px; padding: 2px 2px; }
-.crf-trainer .crf-log--text td { height: auto; padding: 5px 8px; }
-.crf-trainer .crf-log--text th { font-size: 12px; }
 
 /* Code key */
 .crf-trainer .crf-codes { margin-top: 14px; }
 .crf-trainer .crf-codes__title { font-weight: 700; margin-bottom: 4px; }
 .crf-trainer .crf-codes p { margin-bottom: 4px; }
-
-/* Schedule of forms */
-.crf-trainer .crf-schedule { width: 100%; border-collapse: collapse; }
-.crf-trainer .crf-schedule th, .crf-trainer .crf-schedule td { border: 1px solid var(--crf-rule); padding: 3px 4px; text-align: center; font-size: 10px; }
-.crf-trainer .crf-schedule th[scope="row"] { text-align: left; width: 34%; }
-.crf-trainer .crf-schedule thead th { background: var(--crf-head); }
-.crf-trainer .crf-schedule tr.is-new { background: var(--crf-new); }
-.crf-trainer .crf-new { font-weight: 400; }
 
 @media print {
   .crf-trainer .page { box-shadow: none; margin: 0; break-after: page; }

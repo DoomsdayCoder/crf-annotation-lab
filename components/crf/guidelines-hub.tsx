@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { GuidelineExampleBox } from "@/components/crf/guideline-example-box";
+import { SiteNav } from "@/components/site/site-nav";
 import { cn } from "@/lib/utils";
 import {
   loadReadGuidelines,
@@ -77,20 +77,19 @@ export function GuidelinesHub() {
 
   return (
     <>
-      <nav className="sticky top-0 z-20 border-b border-white/10 bg-background/60 backdrop-blur-md backdrop-saturate-150">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-3 text-sm">
-          <Link href="/" className="text-muted-foreground hover:underline">
-            ← Home
-          </Link>
-          <span className="rounded-full border border-zinc-800 px-2.5 py-0.5 text-xs text-muted-foreground">
-            MSG v2.0 Reference
-          </span>
-        </div>
-      </nav>
-      <main data-page="guidelines" className="mx-auto w-full max-w-6xl px-6 pb-8">
+      <SiteNav
+        crumbs={
+          <>
+            <span className="site-nav__sep">/</span>
+            <span className="site-nav__crumb">Guidelines</span>
+          </>
+        }
+        actions={<span className="site-nav__tag">MSG v2.0 Reference</span>}
+      />
+      <main data-page="guidelines" className="mx-auto w-full max-w-6xl px-6 pb-8 pt-14">
         <header className="mt-6 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 font-mono text-xs text-zinc-300">
+            <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
               CDISC SDTM • MSG v2.0
             </span>
             <h1 className="mt-3 text-2xl font-semibold">MSG annotation guidelines</h1>
@@ -98,8 +97,8 @@ export function GuidelinesHub() {
               The basic CDISC SDTM Metadata Submission Guidelines rules for an annotated CRF.
             </p>
           </div>
-          <div className="group flex items-center gap-3 rounded-full border border-zinc-800 px-3 py-1 text-xs text-muted-foreground">
-            <span className="h-1.5 w-20 overflow-hidden rounded-full bg-zinc-800">
+          <div className="group flex items-center gap-3 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
+            <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
               <span
                 className="block h-full rounded-full bg-emerald-500 transition-[width]"
                 style={{ width: `${(read.size / total) * 100}%` }}
@@ -131,8 +130,8 @@ export function GuidelinesHub() {
                       onClick={() => select(page.slug)}
                       aria-current={active ? "true" : undefined}
                       className={cn(
-                        "group flex w-full items-center gap-4 rounded-lg border px-4 py-3.5 text-left transition-colors hover:border-zinc-600",
-                        active ? "border-zinc-500 bg-zinc-900/90" : "border-zinc-800 bg-[#111]",
+                        "group flex w-full items-center gap-4 rounded-lg border px-4 py-3.5 text-left transition-colors hover:border-foreground/40",
+                        active ? "border-foreground/50 bg-muted" : "border-border bg-card",
                       )}
                     >
                       <span className="font-mono text-sm text-muted-foreground">
@@ -141,7 +140,7 @@ export function GuidelinesHub() {
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold">{page.title}</span>
-                          <span className="rounded border border-zinc-700 px-1.5 font-mono text-xs text-zinc-300">
+                          <span className="rounded border border-border px-1.5 font-mono text-xs text-muted-foreground">
                             {page.tag}
                           </span>
                         </span>
@@ -160,7 +159,7 @@ export function GuidelinesHub() {
                         <ArrowRight
                           className={cn(
                             "size-4 transition-transform group-hover:translate-x-0.5",
-                            active ? "text-foreground" : "text-zinc-600",
+                            active ? "text-foreground" : "text-muted-foreground",
                           )}
                           strokeWidth={active ? 2.75 : 2}
                         />
@@ -174,7 +173,7 @@ export function GuidelinesHub() {
 
           {selected && (
             <div className="grid gap-6 lg:sticky lg:top-20">
-              <section className="rounded-lg border border-zinc-800 bg-[#111] p-6">
+              <section className="rounded-lg border border-border bg-card p-6">
                 <h2 className="text-xl font-semibold">{selected.title}</h2>
                 <ul className="mt-4 grid list-disc gap-2 pl-6">
                   {selected.rules.map((rule, i) => (

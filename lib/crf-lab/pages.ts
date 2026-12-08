@@ -9,6 +9,8 @@
 export interface CrfLabPage {
   /** Form id in forms.json / answer-key.json, e.g. "F03". Also the URL segment. */
   formId: string;
+  /** Name shown to the student instead of the formId, e.g. "Form-2". */
+  label: string;
   /** Short title shown on the home page and above the instructions. */
   title: string;
   /** SDTM domains the page maps to (answer-key `_pageDomains`). */
@@ -27,30 +29,33 @@ const SUBMITTING =
 export const CRF_LAB_PAGES: readonly CrfLabPage[] = [
   {
     formId: "F01",
+    label: "Form-1",
     title: "Enrollment / Screening",
     domains: ["DM", "DS"],
     instructions: [
-      "You are annotating Form 1, Enrollment / Screening, from a pediatric study's case report form. Label the page with its domains, then map each field to the SDTM variable it is submitted as.",
+      "You are annotating Form-1, Enrollment / Screening, from a pediatric study's case report form. Label the page with its domains, then map each field to the SDTM variable it is submitted as.",
       `${HOW_TO} This page feeds two domains: subject-level facts go to DM, while informed consent is a disposition event in DS. Fields that are collected but not submitted are annotated as NOT SUBMITTED.`,
       SUBMITTING,
     ],
   },
   {
     formId: "F03",
+    label: "Form-2",
     title: "Demographics",
     domains: ["DM"],
     instructions: [
-      "You are annotating Form 3, Demographics, from a pediatric study's case report form. Label the page with its domain, then map each field to the SDTM variable it is submitted as.",
+      "You are annotating Form-2, Demographics, from a pediatric study's case report form. Label the page with its domain, then map each field to the SDTM variable it is submitted as.",
       `${HOW_TO} Race other, specify has no standard DM variable, so annotate it as a supplemental qualifier that names its SUPP dataset.`,
       SUBMITTING,
     ],
   },
   {
     formId: "F08",
+    label: "Form-3",
     title: "Vital Signs",
     domains: ["VS"],
     instructions: [
-      "You are annotating Form 8, Vital Signs, from a pediatric study's case report form. Label the page with its domain, then map each field to the SDTM variable it is submitted as.",
+      "You are annotating Form-3, Vital Signs, from a pediatric study's case report form. Label the page with its domain, then map each field to the SDTM variable it is submitted as.",
       `${HOW_TO} VS is a findings domain: each measurement is a result (VSORRES, with its unit in VSORRESU) qualified by the test code it belongs to, for example VSORRES when VSTESTCD = SYSBP.`,
       SUBMITTING,
     ],
