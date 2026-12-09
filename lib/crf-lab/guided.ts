@@ -11,6 +11,7 @@ import type {
   CrfGuidedBlank,
   CrfRect,
   CrfReportView,
+  CrfRuleCatalog,
 } from "@/lib/types/crf-annotation";
 
 // ---------- layout ----------
@@ -178,6 +179,101 @@ export function guidedStatuses(
         break;
       default:
         out[b.id] = "wrong";
+    }
+  }
+  return out;
+}
+
+// ---------- feedback text ----------
+
+/** Why a box isn't right, in words, for the guided left panel. */
+export interface GuidedBoxNote {
+  /** What was typed in the box. */
+  wrote: string;
+  /** What is wrong. */
+  what: string;
+  /** The MSG rule behind it, in the project's own paraphrase. */
+  why?: string;
+  /** The rule's MSG reference, e.g. "MSG §3.1.2 #5". */
+  ref?: string;
+  /** What to change. */
+  fix?: string;
+}
+
+/** What to change for the format rules a student can break in a typed box. */
+const RULE_FIX: Record<string, string> = {
+  "R-VAR-02": "Retype it in capitals.",
+  "R-SEP-01": 'Put " / " between the variables.',
+  "R-NS-01": "Write exactly [NOT SUBMITTED].",
+};
+
+/**
+ * Words for every box that isn't right (wrong, partial, format, empty),
+ * built only from what the grading report already holds: the grader's own
+ * messages and rule paraphrases. The expected answer is never revealed.
+ */
+export function guidedNotes(
+  blanks: readonly CrfGuidedBlank[],
+  values: Readonly<Record<string, string>>,
+  report: CrfReportView,
+  statuses: Readonly<Record<string, GuidedBoxStatus>>,
+  rules: Readonly<CrfRuleCatalog>
+): Record<string, GuidedBoxNote> {
+  const out: Record<string, GuidedBoxNote> = {};
+  const parseErrors = new Map(report.parseErrors.map((e) => [e.id, e]));
+  const hardByBox = new Map(
+    report.conventions.filter((f) => f.severity === "hard" && f.annId).map((f) => [f.annId as string, f])
+  );
+  const rule = (id: string) => ({ why: rules[id]?.description, ref: rules[id]?.ref });
+
+  for (const b of blanks) {
+    const status = statuses[b.id];
+    const wrote = (values[b.id] ?? "").trim();
+    if (status === "empty") {
+      out[b.id] = {
+        wrote,
+        what: "Nothing is typed in this box.",
+        fix: "Type this field's annotation in its box on the page.",
+      };
+    } else if (status === "partial") {
+      out[b.id] = {
+        wrote,
+        what: "Part of this field is right, but not all of it.",
+        fix: 'Check for a variable that is missing or wrong. Separate several variables with " / ".',
+      };
+    } else if (status === "format") {
+      const finding = hardByBox.get(b.id);
+      const label = b.kind === "domain" ? wrote.match(DOMAIN_LABEL_RE) : null;
+      if (finding) {
+        out[b.id] = { wrote, what: finding.message, ...rule(finding.id), fix: RULE_FIX[finding.id] };
+      } else if (label) {
+        out[b.id] = {
+          wrote,
+          what: `"${wrote}": the domain code must be in capitals.`,
+          ...rule("R-DOM-02"),
+          fix: `Write it as "${label[1].toUpperCase()} (${label[2]})".`,
+        };
+      }
+    } else if (status === "wrong") {
+      const parseError = parseErrors.get(b.id);
+      if (parseError) {
+        out[b.id] = { wrote, what: "The grader couldn't read this annotation.", fix: parseError.error };
+      } else if (b.kind === "domain") {
+        out[b.id] = {
+          wrote,
+          what: DOMAIN_LABEL_RE.test(wrote)
+            ? "This isn't the domain for this label."
+            : 'Domain labels are written as "XX (Label)".',
+          ...rule("R-DOM-02"),
+          fix: `Write the domain's code, then its name in brackets, like "XX (Label)".`,
+        };
+      } else {
+        out[b.id] = {
+          wrote,
+          what: "This isn't what this field maps to.",
+          fix: "Re-read the field on the CRF and think about which SDTM variable it is collected into.",
+        };
+      }
     }
   }
   return out;

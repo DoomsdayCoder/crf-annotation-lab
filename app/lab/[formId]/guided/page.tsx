@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { SiteNav } from "@/components/site/site-nav";
 import { CrfGuidedPanel } from "@/components/crf/crf-guided-panel";
-import { getCrfForms } from "@/lib/crf-grading/forms";
+import { getCrfForms, getCrfRuleRefs } from "@/lib/crf-grading/forms";
 import { getGuidedBlanks } from "@/lib/crf-grading/guided";
 import { CRF_LAB_PAGES, getCrfLabPage } from "@/lib/crf-lab/pages";
 
@@ -37,6 +37,7 @@ export default async function GuidedLabPage({ params }: { params: Promise<{ form
         page={page}
         form={form}
         blanks={getGuidedBlanks(page.formId)}
+        ruleRefs={getCrfRuleRefs()}
       />
     </main>
   );

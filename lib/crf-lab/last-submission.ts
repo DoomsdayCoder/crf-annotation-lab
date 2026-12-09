@@ -6,7 +6,7 @@
  * Separate from lib/crf-lab/study.ts: that file keeps just the numbers the
  * results CSV needs; this one keeps what the panels need to redraw the grade.
  */
-import type { GuidedBoxStatus } from "@/lib/crf-lab/guided";
+import type { GuidedBoxNote, GuidedBoxStatus } from "@/lib/crf-lab/guided";
 import type { CrfReportView } from "@/lib/types/crf-annotation";
 
 export const FREE_SUBMISSION_KEY = "crf-lab:last-submission:free";
@@ -75,6 +75,8 @@ export interface GuidedSubmission {
   /** What was typed in each filled box when it was checked (trimmed). */
   values: Record<string, string>;
   statuses: Record<string, GuidedBoxStatus>;
+  /** Why each box isn't right; absent in saves made before the left panel explained results. */
+  notes?: Record<string, GuidedBoxNote>;
 }
 
 /** The typed answers as they are graded: trimmed, empty boxes left out. */
@@ -116,6 +118,14 @@ export function guidedStatusesStillValid(
   return out;
 }
 
+/** The saved notes of the boxes whose mark is still shown. */
+export function guidedNotesStillValid(
+  submitted: GuidedSubmission,
+  statuses: Readonly<Record<string, GuidedBoxStatus>>
+): Record<string, GuidedBoxNote> {
+  return Object.fromEntries(Object.entries(submitted.notes ?? {}).filter(([id]) => id in statuses));
+}
+
 export function saveGuidedSubmission(formId: string, submission: GuidedSubmission): void {
   writeJson(guidedSubmissionKey(formId), submission);
 }
@@ -132,7 +142,7 @@ export function clearGuidedSubmission(formId: string): void {
 export function loadGuidedSubmission(formId: string): GuidedSubmission | null {
   const raw = readJson(guidedSubmissionKey(formId)) as Partial<GuidedSubmission> | null;
   if (typeof raw !== "object" || raw === null) return null;
-  const { score, values, statuses } = raw;
+  const { score, values, statuses, notes } = raw;
   if (!isScore(score)) return null;
   if (typeof values !== "object" || values === null || Array.isArray(values)) return null;
   if (typeof statuses !== "object" || statuses === null || Array.isArray(statuses)) return null;
@@ -140,5 +150,19 @@ export function loadGuidedSubmission(formId: string): GuidedSubmission | null {
     score,
     values: Object.fromEntries(Object.entries(values).filter(([, v]) => typeof v === "string")),
     statuses: statuses as Record<string, GuidedBoxStatus>,
+    notes: readNotes(notes),
   };
+}
+
+/** The saved notes that still look like notes; anything else is dropped. */
+function readNotes(raw: unknown): Record<string, GuidedBoxNote> {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
+  const out: Record<string, GuidedBoxNote> = {};
+  for (const [id, note] of Object.entries(raw)) {
+    const n = note as Partial<GuidedBoxNote> | null;
+    if (typeof n?.wrote !== "string" || typeof n.what !== "string") continue;
+    out[id] = { wrote: n.wrote, what: n.what };
+    for (const key of ["why", "ref", "fix"] as const) if (typeof n[key] === "string") out[id][key] = n[key];
+  }
+  return out;
 }

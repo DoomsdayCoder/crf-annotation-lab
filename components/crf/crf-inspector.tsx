@@ -202,7 +202,7 @@ export function CrfInspector({
   );
 }
 
-function LocateButton({ onClick }: { onClick: () => void }) {
+export function LocateButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"

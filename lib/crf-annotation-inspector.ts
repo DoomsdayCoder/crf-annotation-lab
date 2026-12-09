@@ -140,6 +140,11 @@ function toFinding(f: CrfFindingView, rules: Readonly<CrfRuleCatalog>): CrfInspe
   };
 }
 
+/** Findings for something the learner did not do (rather than did wrong). They still count
+ *  in the score but are not listed: the Conventions tab shows real faults only. R-DOM-01 is
+ *  "No domain annotation for X on this page". */
+const UNLISTED_FINDING_IDS: ReadonlySet<string> = new Set(["R-DOM-01"]);
+
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 export function buildCrfInspectorModel({
@@ -183,7 +188,10 @@ export function buildCrfInspectorModel({
           text: e.text,
           error: e.error,
         })),
-        conventions: report.conventions.map((f) => toFinding(f, rules)).sort(bySeverity),
+        conventions: report.conventions
+          .filter((f) => !UNLISTED_FINDING_IDS.has(f.id))
+          .map((f) => toFinding(f, rules))
+          .sort(bySeverity),
         layout: report.layout.map((f) => toFinding(f, rules)),
       });
     }

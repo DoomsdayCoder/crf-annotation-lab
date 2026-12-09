@@ -6,8 +6,6 @@
 }
 .crf-trainer .gradebar[hidden] { display: none; }
 .crf-trainer .gradebar .btn { height: 1.875rem; padding-inline: 0.75rem; font-size: 0.8125rem; }
-.crf-trainer .gradebar__score { font-size: 0.8125rem; color: var(--muted-foreground); }
-.crf-trainer .gradebar__score b { color: var(--foreground); font-family: var(--font-mono); }
 
 .crf-trainer .ann.is-highlight { outline: 3px solid var(--brand-glow); outline-offset: 2px; }
 .crf-trainer .page [data-anchor-id].is-highlight { outline: 3px solid var(--brand-glow); outline-offset: -2px; }

@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearGuidedSubmission,
+  guidedNotesStillValid,
+  guidedSubmissionKey,
   guidedStatusesStillValid,
   guidedSubmittedValues,
   loadFreeSubmission,
@@ -66,6 +68,10 @@ describe("guided submission", () => {
     score: 50,
     values: { b1: "DM", b2: "AGE" },
     statuses: { b1: "correct", b2: "wrong", b3: "empty" } as const,
+    notes: {
+      b2: { wrote: "AGE", what: "This isn't what this field maps to.", fix: "Re-read the field." },
+      b3: { wrote: "", what: "Nothing is typed in this box." },
+    },
   };
 
   it("compares trimmed answers and ignores empty boxes", () => {
@@ -88,6 +94,32 @@ describe("guided submission", () => {
   it("drops the mark of a box that was filled in since the check", () => {
     const kept = guidedStatusesStillValid(blanks, checked, { b1: "DM", b2: "AGE", b3: "X" });
     expect(kept).toEqual({ b1: "correct", b2: "wrong" });
+  });
+
+  it("keeps the notes of the boxes whose mark is still shown", () => {
+    const kept = guidedStatusesStillValid(blanks, checked, { b1: "DM", b2: "SEX" });
+    expect(Object.keys(guidedNotesStillValid(checked, kept))).toEqual(["b3"]);
+  });
+
+  it("loads a save made before notes existed, without notes", () => {
+    window.localStorage.setItem(
+      guidedSubmissionKey("F01"),
+      JSON.stringify({ score: 50, values: { b1: "DM" }, statuses: { b1: "correct" } })
+    );
+    expect(loadGuidedSubmission("F01")).toEqual({
+      score: 50,
+      values: { b1: "DM" },
+      statuses: { b1: "correct" },
+      notes: {},
+    });
+  });
+
+  it("drops saved notes that are not notes", () => {
+    window.localStorage.setItem(
+      guidedSubmissionKey("F01"),
+      JSON.stringify({ ...checked, notes: { b1: "oops", b2: { wrote: 1 }, b3: checked.notes.b3 } })
+    );
+    expect(loadGuidedSubmission("F01")?.notes).toEqual({ b3: checked.notes.b3 });
   });
 
   it("is restored on revisit and gone after clearing", () => {

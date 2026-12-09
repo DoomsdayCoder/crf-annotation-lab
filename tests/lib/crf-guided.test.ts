@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import answerKey from "@/lib/crf-grading/data/answer-key.json";
+import { getCrfRuleRefs } from "@/lib/crf-grading/forms";
 import { getCrfFieldNames, getGuidedBlanks } from "@/lib/crf-grading/guided";
 import { gradeLabSubmission } from "@/lib/crf-lab/grade-submission";
 import { CRF_LAB_PAGES } from "@/lib/crf-lab/pages";
 import {
   GUIDED_BOX,
   guidedAnnotations,
+  guidedNotes,
   guidedStatuses,
   layoutGuidedBoxes,
   parseGuidedDraft,
@@ -304,6 +306,55 @@ describe("guided answers through the real grader", () => {
     expect(statuses.g_F08_RESP_RATE_1).toBe("empty");
     expect(statuses.g_F08_HEART_RATE_1).toBe("correct");
     expect(statuses.g_F08_TIME_1).toBe("unchecked");
+  });
+});
+
+describe("guidedNotes", () => {
+  function graded(values: Record<string, string>) {
+    const blanks = getGuidedBlanks("F08");
+    const { geometry, rects } = fakePage("F08", blanks);
+    const annotations = guidedAnnotations("F08", blanks, values, rects);
+    const { reports } = gradeLabSubmission("F08", { forms: { F08: annotations }, geometry });
+    const statuses = guidedStatuses(blanks, values, reports[0], ["VS"]);
+    return { blanks, statuses, notes: guidedNotes(blanks, values, reports[0], statuses, getCrfRuleRefs()) };
+  }
+
+  it("explains each box that isn't right and leaves the others out", () => {
+    const { notes, statuses } = graded({
+      ...ANSWERS.F08,
+      g_F08_PAGE_1: "DM (Demographics)",
+      g_F08_DATE_PERFORMED_1: "VSSTDTC",
+      g_F08_SYSTOLIC_BP_1: "VSORRES when VSTESTCD = SYSBP",
+      g_F08_DIASTOLIC_BP_1: "vsorres / vsorresu when VSTESTCD = DIABP",
+      g_F08_RESP_RATE_1: "",
+    });
+    expect(statuses.g_F08_HEART_RATE_1).toBe("correct");
+    expect(notes.g_F08_HEART_RATE_1).toBeUndefined();
+    expect(notes.g_F08_TIME_1).toBeUndefined();
+
+    expect(notes.g_F08_PAGE_1.wrote).toBe("DM (Demographics)");
+    expect(notes.g_F08_PAGE_1.what).toBe("This isn't the domain for this label.");
+    expect(notes.g_F08_DATE_PERFORMED_1.what).toContain("isn't what this field maps to");
+    expect(notes.g_F08_SYSTOLIC_BP_1.what).toContain("Part of this field is right");
+    expect(notes.g_F08_RESP_RATE_1).toMatchObject({ wrote: "", what: "Nothing is typed in this box." });
+
+    const format = notes.g_F08_DIASTOLIC_BP_1;
+    expect(format.what).toContain("capitals");
+    expect(format.why).toBe(getCrfRuleRefs()["R-VAR-02"].description);
+    expect(format.ref).toBe(getCrfRuleRefs()["R-VAR-02"].ref);
+    expect(format.fix).toBe("Retype it in capitals.");
+  });
+
+  it("gives the grader's parse error as the fix", () => {
+    const { notes } = graded({ ...ANSWERS.F08, g_F08_SYSTOLIC_BP_1: "VSORRES when VSTESTCD" });
+    expect(notes.g_F08_SYSTOLIC_BP_1.what).toBe("The grader couldn't read this annotation.");
+    expect(notes.g_F08_SYSTOLIC_BP_1.fix).toContain("when");
+  });
+
+  it("asks for capitals in a lower-case domain label and never states an expected answer", () => {
+    const { notes } = graded({ ...ANSWERS.F08, g_F08_PAGE_1: "vs (Vital Signs)" });
+    expect(notes.g_F08_PAGE_1.what).toContain("capitals");
+    expect(notes.g_F08_PAGE_1.fix).toBe('Write it as "VS (Vital Signs)".');
   });
 });
 

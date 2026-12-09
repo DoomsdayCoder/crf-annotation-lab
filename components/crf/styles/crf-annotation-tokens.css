@@ -46,7 +46,6 @@
 
 /* --- report.css (gradebar + report panel: mounted this phase) --- */
 .crf-trainer .gradebar .btn         { font-size: 0.75rem; }              /* was 0.8125rem (13px); weight already 600 via .btn */
-.crf-trainer .gradebar__score       { font-size: 0.75rem; }              /* was 0.8125rem (13px); weight unset, stays 400 */
 
 /* Workspace stage: the CRF section fills the scroll area with no padding; the page is centred
    horizontally, at least as tall as the section, and only scrolls when the CRF is taller. */

@@ -70,6 +70,28 @@ describe("buildCrfInspectorModel", () => {
     expect(vsPage[1].layout[0]).toMatchObject({ showAnn: "a1" });
   });
 
+  it("does not list a missing domain label (R-DOM-01), only real convention faults", () => {
+    const withMissing: CrfReportView = {
+      ...vs(40),
+      conventions: [
+        { id: "R-DOM-01", severity: "hard", message: "No domain annotation for VS on this page.", anchorId: "P04_PAGE" },
+        { id: "R-X", severity: "hard", message: "bad", anchorId: "P04_TIME" },
+      ],
+    };
+    const m = buildCrfInspectorModel({
+      reports: [withMissing],
+      overall: 40,
+      sections: FREE_CRF_SECTIONS,
+      pageTitles: {},
+      rules: {},
+      fieldNames: NAMES,
+    });
+    const group = m.groups.find((g) => g.id === "vital-signs")!;
+    expect(group.pages[0].conventions.map((f) => f.id)).toEqual(["R-X"]);
+    expect(group.conventions).toBe(1);
+    expect(m.conventions).toBe(1);
+  });
+
   it("leaves a section with no report empty, at 0%", () => {
     const group = model.groups.find((g) => g.id === "enrollment")!;
     expect(group).toMatchObject({ score: 0, total: 0, pages: [] });

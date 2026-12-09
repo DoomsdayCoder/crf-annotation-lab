@@ -3,7 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { LocateButton } from "@/components/crf/crf-inspector";
 import { ScrollArea, ScrollAreaContent, ScrollBar } from "@/components/ui/scroll-area";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { cn } from "@/lib/utils";
@@ -12,16 +19,19 @@ import { buildSnapshot } from "@/lib/crf-trainer/crf/geometry.js";
 import type { CrfLabPage } from "@/lib/crf-lab/pages";
 import {
   guidedAnnotations,
+  guidedNotes,
   guidedStatuses,
   layoutGuidedBoxes,
   loadGuidedDraft,
   saveGuidedDraft,
+  type GuidedBoxNote,
   type GuidedBoxStatus,
   type GuidedSlot,
 } from "@/lib/crf-lab/guided";
 import { markGuidedChecked } from "@/lib/crf-lab/progress";
 import {
   clearGuidedSubmission,
+  guidedNotesStillValid,
   guidedStatusesStillValid,
   guidedSubmittedValues,
   loadGuidedSubmission,
@@ -34,7 +44,9 @@ import type {
   CrfFormData,
   CrfGeometry,
   CrfGuidedBlank,
+  CrfReportView,
   CrfRect,
+  CrfRuleCatalog,
   CrfSubmitResponse,
 } from "@/lib/types/crf-annotation";
 
@@ -72,6 +84,8 @@ export interface CrfGuidedPanelProps {
   page: CrfLabPage;
   form: CrfFormData;
   blanks: CrfGuidedBlank[];
+  /** MSG rule paraphrases, for the "Why" line of a format mistake. */
+  ruleRefs: CrfRuleCatalog;
 }
 
 interface Mounted {
@@ -158,7 +172,7 @@ function blankTitle(b: CrfGuidedBlank): string {
  * Draft text is kept in localStorage under its own key, separate from the
  * free-mode draft, so the two modes never overwrite each other.
  */
-export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
+export function CrfGuidedPanel({ page, form, blanks, ruleRefs }: CrfGuidedPanelProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const inputRefs = useRef(new Map<string, HTMLInputElement>());
   const [initialForm] = useState(form);
@@ -167,6 +181,8 @@ export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
   const [mounted, setMounted] = useState<Mounted | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [statuses, setStatuses] = useState<Record<string, GuidedBoxStatus>>({});
+  const [notes, setNotes] = useState<Record<string, GuidedBoxNote>>({});
+  const [openIds, setOpenIds] = useState<string[]>([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
   const [score, setScore] = useState<number | null>(null);
@@ -218,7 +234,9 @@ export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
       const saved = loadGuidedSubmission(formId);
       if (!saved) return;
       checkedRef.current = saved;
-      setStatuses(guidedStatusesStillValid(blanks, saved, draft));
+      const kept = guidedStatusesStillValid(blanks, saved, draft);
+      setStatuses(kept);
+      setNotes(guidedNotesStillValid(saved, kept));
       setScore(saved.score);
     });
 
@@ -238,6 +256,7 @@ export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
         saveGuidedDraft(formId, next);
         return next;
       });
+      setOpenIds((prev) => (prev.includes(id) ? prev.filter((o) => o !== id) : prev));
       setStatuses((prev) => {
         if (!(id in prev)) return prev;
         const next = { ...prev };
@@ -258,6 +277,8 @@ export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
   function clearAll() {
     setValues({});
     setStatuses({});
+    setNotes({});
+    setOpenIds([]);
     setScore(null);
     checkedRef.current = null;
     clearGuidedSubmission(formId);
@@ -299,8 +320,10 @@ export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
       const report = data.reports.find((r) => r.formId === formId);
       const nextStatuses = report ? guidedStatuses(blanks, values, report, page.domains) : null;
       if (nextStatuses) {
+        const nextNotes = guidedNotes(blanks, values, report as CrfReportView, nextStatuses, ruleRefs);
         setStatuses(nextStatuses);
-        const checked = { score: data.score, values: submitted, statuses: nextStatuses };
+        setNotes(nextNotes);
+        const checked = { score: data.score, values: submitted, statuses: nextStatuses, notes: nextNotes };
         checkedRef.current = checked;
         saveGuidedSubmission(formId, checked);
       }
@@ -325,38 +348,90 @@ export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
   return (
     <div className="crf-trainer flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
-        <aside className="flex max-h-[40vh] w-full flex-shrink-0 flex-col overflow-hidden border-b lg:max-h-none lg:w-[24%] lg:min-w-[260px] lg:max-w-[360px] lg:border-b-0 lg:border-r">
+        <aside className="insp-panel flex max-h-[40vh] w-full flex-shrink-0 flex-col overflow-hidden border-b lg:max-h-none lg:w-[35%] lg:min-w-[280px] lg:max-w-[520px] lg:border-b-0 lg:border-r">
           <ScrollArea className="min-h-0 flex-1">
-            <div className="px-5 py-5">
-              <h2 className="text-sm font-semibold">
-                Fill in{" "}
-                <span className="font-normal text-muted-foreground">
-                  ({filled} of {blanks.length} filled
-                  {counts.checked > 0 ? `, ${counts.correct} of ${counts.checked} correct` : ""})
-                </span>
-              </h2>
-              <ol className="guided-list mt-2">
+            <div className="insp px-5 pb-5">
+              <div className="insp__head guided-head">
+                <div className="insp__score" role="status" aria-live="polite">
+                  <span className="insp__pct">{score ?? 0}%</span>
+                  <div
+                    className="insp__bar"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.max(0, Math.min(100, score ?? 0))}
+                  >
+                    <span style={{ width: `${Math.max(0, Math.min(100, score ?? 0))}%` }} />
+                  </div>
+                </div>
+                <div className="insp__chips">
+                  <span className="insp__chip">
+                    Correct {counts.correct}/{counts.checked}
+                  </span>
+                </div>
+                <div className="insp__counter">
+                  {filled} / {blanks.length} filled
+                </div>
+              </div>
+              <Accordion multiple value={openIds} onValueChange={setOpenIds} className="insp__groups guided-list mt-3">
                 {blanks.map((b) => {
                   const status = statuses[b.id];
+                  const note = status ? notes[b.id] : undefined;
                   return (
-                    <li key={b.id}>
-                      <button
-                        type="button"
-                        className={cn("guided-list__item", status && `is-${status}`)}
-                        onClick={() => focusBox(b.id)}
-                      >
-                        <span className="guided-list__num">{numberOf.get(b.id)}</span>
-                        <span className="guided-list__label">{blankTitle(b)}</span>
+                    <AccordionItem
+                      key={b.id}
+                      value={b.id}
+                      onClick={(e) => {
+                        // Every row jumps to its box, also while its accordion is disabled.
+                        if ((e.target as HTMLElement).closest('[data-slot="accordion-trigger"]')) focusBox(b.id);
+                      }}
+                    >
+                      <AccordionTrigger disabled={!note} className={status && `is-${status}`}>
+                        <span className="insp__group-main">
+                          <span className="insp__group-title">
+                            {numberOf.get(b.id)}. {blankTitle(b)}
+                          </span>
+                          <span className="insp__group-sub">{status ? STATUS_TEXT[status] : "Not checked yet"}</span>
+                        </span>
                         {status && (
-                          <span className="guided-list__status" title={STATUS_TEXT[status]}>
-                            {STATUS_ICON[status]} <span className="sr-only">{STATUS_TEXT[status]}</span>
+                          <span className="insp__pct" title={STATUS_TEXT[status]}>
+                            {STATUS_ICON[status]}
                           </span>
                         )}
-                      </button>
-                    </li>
+                      </AccordionTrigger>
+                      {note && status && (
+                        <AccordionContent>
+                          <ul className="insp__list">
+                            <li
+                              className={cn(
+                                "insp__row",
+                                status === "wrong" || status === "empty" ? "insp__row--wrong" : "insp__row--partial"
+                              )}
+                            >
+                              <span className="insp__dot" title={STATUS_TEXT[status]} aria-label={STATUS_TEXT[status]} />
+                              <div className="insp__main">
+                                <div className="insp__label">
+                                  {note.what}
+                                  {note.ref && <span className="insp__ref"> {note.ref}</span>}
+                                </div>
+                                {note.wrote && <div className="insp__got mono">{note.wrote}</div>}
+                                {note.fix && <div className="insp__alt">How to fix: {note.fix}</div>}
+                                {note.why && (
+                                  <details className="insp__why">
+                                    <summary>Why?</summary>
+                                    <p>{note.why}</p>
+                                  </details>
+                                )}
+                              </div>
+                              <LocateButton onClick={() => focusBox(b.id)} />
+                            </li>
+                          </ul>
+                        </AccordionContent>
+                      )}
+                    </AccordionItem>
                   );
                 })}
-              </ol>
+              </Accordion>
             </div>
           </ScrollArea>
         </aside>
@@ -375,15 +450,6 @@ export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
             <Button type="button" variant="outline" disabled={pending || filled === 0} onClick={clearAll}>
               Clear all
             </Button>
-            <span className="gradebar__score" role="status" aria-live="polite">
-              {pending ? (
-                "Checking…"
-              ) : score !== null ? (
-                <>
-                  Score: <b>{score}%</b> · {counts.correct} of {counts.checked} boxes correct
-                </>
-              ) : null}
-            </span>
           </div>
 
           {error && <p className="px-4 text-xs text-destructive">{SUBMIT_ERROR_MESSAGE}</p>}

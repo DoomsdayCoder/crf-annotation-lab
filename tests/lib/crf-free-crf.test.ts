@@ -102,6 +102,17 @@ describe("free CRF answer key", () => {
     const p03 = reports.find((r) => r.formId === "P03")!;
     const p04 = reports.find((r) => r.formId === "P04")!;
     expect(p03.score.overall).toBe(100);
-    expect(p04.score.overall).toBeLessThan(40);
+    expect(p04.score.overall).toBe(0);
+  });
+
+  it("scores a blank page 0, not the default 5%, and the overall score is the mean of its pages", () => {
+    const { reports, score } = gradeLabSubmission("free", {
+      forms: { P03: perfectSubmission("P03") },
+      geometry: {},
+    });
+    for (const r of reports.filter((x) => x.formId !== "P03")) {
+      expect(r.score, r.formId).toMatchObject({ overall: 0, l1: 0, l2Hard: 0, l2SoftAndL3: 0 });
+    }
+    expect(score).toBe(10);
   });
 });

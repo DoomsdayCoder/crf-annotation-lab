@@ -38,24 +38,15 @@
 .crf-trainer .guided-box.is-wrong .guided-box__status, .crf-trainer .guided-box.is-empty .guided-box__status { background: var(--destructive); }
 .crf-trainer .guided-box.is-unchecked .guided-box__status { background: var(--muted-foreground); }
 
-.crf-trainer .guided-list { display: flex; flex-direction: column; gap: 2px; font-size: 0.8125rem; }
-.crf-trainer .guided-list__item {
-  display: flex; width: 100%; align-items: center; gap: 0.5rem; padding: 0.25rem 0.4rem;
-  border-radius: var(--radius-sm); text-align: left;
-}
-.crf-trainer .guided-list__item:hover { background: var(--muted); }
-.crf-trainer .guided-list__num {
-  min-width: 1.4rem; height: 1.15rem; border-radius: 0.6rem; background: var(--secondary);
-  color: var(--secondary-foreground); font: 600 10px/1.15rem var(--font-sans); text-align: center;
-}
-.crf-trainer .guided-list__label { flex: 1; }
-.crf-trainer .guided-list__status { font-weight: 700; }
-.crf-trainer .guided-list__item.is-correct .guided-list__status { color: var(--success, oklch(0.7 0.17 150)); }
-.crf-trainer .guided-list__item.is-partial .guided-list__status,
-.crf-trainer .guided-list__item.is-format .guided-list__status { color: var(--warning); }
-.crf-trainer .guided-list__item.is-wrong .guided-list__status,
-.crf-trainer .guided-list__item.is-empty .guided-list__status { color: var(--destructive); }
-.crf-trainer .guided-list__item.is-unchecked .guided-list__status { color: var(--muted-foreground); }
+.crf-trainer .insp__head.guided-head { padding-bottom: 0.75rem; }
+/* Status colour of a row's mark; the accordion itself is styled by the inspector rules in report.css. */
+.crf-trainer .guided-list .is-correct .insp__pct { color: var(--success, oklch(0.7 0.17 150)); }
+.crf-trainer .guided-list .is-partial .insp__pct, .crf-trainer .guided-list .is-format .insp__pct { color: var(--warning); }
+.crf-trainer .guided-list .is-wrong .insp__pct, .crf-trainer .guided-list .is-empty .insp__pct { color: var(--destructive); }
+.crf-trainer .guided-list .is-unchecked .insp__pct { color: var(--muted-foreground); }
+
+/* The accordion arrow only shows on a row that has something to open (after Check answers). */
+.crf-trainer .guided-list [aria-disabled="true"] [data-slot="accordion-trigger-icon"] { display: none; }
 
 @media print {
   .crf-trainer .guided-box__num, .crf-trainer .guided-box__status { display: none !important; }
