@@ -1,9 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { MoonIcon, SunIcon } from "lucide-react";
+import { DownloadIcon, MessageSquareIcon, MoonIcon, SunIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme/theme-provider";
+import { downloadResults, hasResults, hasSurvey, setSurveyOpen, subscribeStudy } from "@/lib/crf-lab/study";
 import "./site-nav.css";
 
 /**
@@ -23,6 +25,10 @@ export function SiteNav({
 }) {
   const { theme, setTheme } = useTheme();
   const isDark = theme === "dark";
+  // Pilot study: "Give feedback" appears once the survey has been answered (it then no longer
+  // opens by itself); "Download my results" once there is a score to save.
+  const surveyed = useSyncExternalStore(subscribeStudy, hasSurvey, () => false);
+  const hasScores = useSyncExternalStore(subscribeStudy, hasResults, () => false);
 
   return (
     <nav className="site-nav" data-glass={glass || undefined} aria-label="Main">
@@ -34,6 +40,18 @@ export function SiteNav({
       </div>
       <div className="site-nav__right">
         {actions}
+        {surveyed && (
+          <Button type="button" variant="outline" size="lg" onClick={() => setSurveyOpen(true)}>
+            <MessageSquareIcon aria-hidden />
+            Give feedback
+          </Button>
+        )}
+        {hasScores && (
+          <Button type="button" variant="outline" size="lg" onClick={downloadResults}>
+            <DownloadIcon aria-hidden />
+            Download my results
+          </Button>
+        )}
         <button
           type="button"
           role="switch"

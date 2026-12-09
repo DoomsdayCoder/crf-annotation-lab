@@ -20,6 +20,16 @@ import {
   type GuidedSlot,
 } from "@/lib/crf-lab/guided";
 import { markGuidedChecked } from "@/lib/crf-lab/progress";
+import {
+  clearGuidedSubmission,
+  guidedStatusesStillValid,
+  guidedSubmittedValues,
+  loadGuidedSubmission,
+  sameGuidedValues,
+  saveGuidedSubmission,
+  type GuidedSubmission,
+} from "@/lib/crf-lab/last-submission";
+import { recordGuidedScore } from "@/lib/crf-lab/study";
 import type {
   CrfFormData,
   CrfGeometry,
@@ -38,6 +48,7 @@ import "@/components/crf/styles/guided.css";
 const BLANK_WARNING_MESSAGE =
   "You haven't placed any annotations yet — add at least one before submitting.";
 const SUBMIT_ERROR_MESSAGE = "Couldn't grade your answers — try again.";
+const NO_CHANGES_MESSAGE = "No changes made since your last check — there's nothing new to grade.";
 
 const STATUS_TEXT: Record<GuidedBoxStatus, string> = {
   correct: "Correct",
@@ -159,6 +170,8 @@ export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
   const [score, setScore] = useState<number | null>(null);
+  // What the last check graded; a Check with the same answers is not graded again.
+  const checkedRef = useRef<GuidedSubmission | null>(null);
 
   const numberOf = useMemo(() => {
     const map = new Map<string, number>();
@@ -199,7 +212,14 @@ export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
 
     // Restored after mount so the first client render matches the server's.
     queueMicrotask(() => {
-      if (!disposed) setValues(loadGuidedDraft(formId, blanks));
+      if (disposed) return;
+      const draft = loadGuidedDraft(formId, blanks);
+      setValues(draft);
+      const saved = loadGuidedSubmission(formId);
+      if (!saved) return;
+      checkedRef.current = saved;
+      setStatuses(guidedStatusesStillValid(blanks, saved, draft));
+      setScore(saved.score);
     });
 
     return () => {
@@ -239,6 +259,8 @@ export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
     setValues({});
     setStatuses({});
     setScore(null);
+    checkedRef.current = null;
+    clearGuidedSubmission(formId);
     saveGuidedDraft(formId, {});
   }
 
@@ -247,6 +269,13 @@ export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
     const annotations = guidedAnnotations(formId, blanks, values, mounted.rects);
     if (annotations.length === 0) {
       toast(BLANK_WARNING_MESSAGE);
+      return;
+    }
+    const submitted = guidedSubmittedValues(blanks, values);
+    if (checkedRef.current && sameGuidedValues(submitted, checkedRef.current.values)) {
+      // An edit that was undone cleared that box's mark; the unchanged answers get it back.
+      setStatuses(guidedStatusesStillValid(blanks, checkedRef.current, values));
+      toast(NO_CHANGES_MESSAGE);
       return;
     }
     const geometry = {
@@ -266,8 +295,15 @@ export function CrfGuidedPanel({ page, form, blanks }: CrfGuidedPanelProps) {
       }
       const data = (await response.json()) as CrfSubmitResponse;
       markGuidedChecked(formId);
+      recordGuidedScore(formId, data.score);
       const report = data.reports.find((r) => r.formId === formId);
-      if (report) setStatuses(guidedStatuses(blanks, values, report, page.domains));
+      const nextStatuses = report ? guidedStatuses(blanks, values, report, page.domains) : null;
+      if (nextStatuses) {
+        setStatuses(nextStatuses);
+        const checked = { score: data.score, values: submitted, statuses: nextStatuses };
+        checkedRef.current = checked;
+        saveGuidedSubmission(formId, checked);
+      }
       setScore(data.score);
     } catch {
       setError(true);

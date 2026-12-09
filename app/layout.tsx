@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/theme/theme-provider";
+import { FeedbackDialog } from "@/components/study/feedback-dialog";
 
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
@@ -41,6 +42,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <TooltipProvider>{children}</TooltipProvider>
           {/* The single toast host every route inherits (D-08); it follows the theme. */}
           <Toaster position="top-center" />
+          {/* The feedback survey, opened by a Free submission or the navbar button. */}
+          <FeedbackDialog />
         </ThemeProvider>
       </body>
     </html>

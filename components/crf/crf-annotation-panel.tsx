@@ -24,10 +24,21 @@ import { buildCrfInspectorModel } from "@/lib/crf-annotation-inspector";
 import { createStore } from "@/lib/crf-trainer/annotate/store.js";
 import { mountLayer } from "@/lib/crf-trainer/annotate/layer.js";
 import { inferAnchor } from "@/lib/crf-trainer/annotate/anchoring.js";
+import { fitAnnotationBox } from "@/lib/crf-annotation-fit";
 import { renderCover, renderForm } from "@/lib/crf-trainer/crf/renderer.js";
 import { buildSnapshot, measureAnchors } from "@/lib/crf-trainer/crf/geometry.js";
 import { placementFix } from "@/lib/crf-lab/placement";
 import { loadDraft, saveDraft } from "@/lib/crf-lab/drafts";
+import {
+  loadFreeSubmission,
+  saveFreeSubmission,
+  submissionSignature,
+} from "@/lib/crf-lab/last-submission";
+import {
+  recordFreeResult,
+  setSurveyOpen,
+  shouldAutoOpenSurvey,
+} from "@/lib/crf-lab/study";
 import {
   FREE_CRF_CHROME,
   FREE_CRF_COVER,
@@ -62,6 +73,7 @@ type CrfLayer = ReturnType<typeof mountLayer>;
 const BLANK_WARNING_MESSAGE =
   "You haven't placed any annotations yet — add at least one before submitting.";
 const SUBMIT_ERROR_MESSAGE = "Couldn't grade your submission — try again.";
+const NO_CHANGES_MESSAGE = "No changes made since your last submission — there's nothing new to grade.";
 const PLACEMENT_MESSAGE =
   "Annotations go right next to the field they describe, not in the margins: the box was moved back.";
 
@@ -117,6 +129,9 @@ export function CrfAnnotationPanel({
   // Captured once -- stable identities so the vendor DOM is never remounted
   // by a re-render.
   const [initialForms] = useState(forms);
+  const [initialPageReports] = useState(initialReports);
+  // The annotations behind the grade on screen; a submit that matches is not graded again.
+  const gradedSignatureRef = useRef<string | null>(null);
 
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
@@ -148,6 +163,22 @@ export function CrfAnnotationPanel({
   const [activeAnchor, setActiveAnchor] = useState<string | null>(null);
   const [openGroups, setOpenGroups] = useState<string[]>([]);
 
+  // Revisit: show the last submission's grade again. Restored after mount so
+  // the first client render matches the server's.
+  useEffect(() => {
+    let disposed = false;
+    queueMicrotask(() => {
+      if (disposed) return;
+      const saved = loadFreeSubmission(initialPageReports.map((r) => r.formId));
+      if (!saved) return;
+      gradedSignatureRef.current = saved.signature;
+      setResult({ reports: saved.reports, overall: saved.score });
+    });
+    return () => {
+      disposed = true;
+    };
+  }, [initialPageReports]);
+
   // Mount lifecycle: renderer, store, one layer per authored page, the
   // revisit pre-load, and the keyboard shortcuts. Runs once per
   // [initialForms, initialPrior] -- i.e. once per mount, since both are
@@ -178,12 +209,24 @@ export function CrfAnnotationPanel({
       }
       return (inferAnchor(a.rect, candidates) as { best: string | null }).best;
     };
+    // After the text is edited the box fits it: width fits the text on one line and the
+    // height follows it (lib/crf-annotation-fit.ts).
+    const fitRect = (a: CrfAnnotation) => {
+      const pageEl = pagesRef.current.find((p) => p.formId === a.formId)?.pageEl;
+      return pageEl ? fitAnnotationBox(pageEl, a) : null;
+    };
     const rawAdd = store.add;
     const rawUpdate = store.update;
-    store.add = (ann: CrfAnnotation) => rawAdd({ ...ann, ...crfKindPatch(ann) });
+    store.add = (ann: CrfAnnotation) => {
+      const fit = fitRect(ann);
+      return rawAdd({ ...ann, ...(fit && { rect: { ...ann.rect, ...fit } }), ...crfKindPatch(ann) });
+    };
     store.update = (id: string, patch: Partial<CrfAnnotation>) => {
-      const a = rawUpdate(id, patch) as CrfAnnotation | null;
+      let a = rawUpdate(id, patch) as CrfAnnotation | null;
       if (!a || patch.text === undefined) return a;
+      const fit = fitRect(a);
+      if (fit) a = rawUpdate(id, { rect: fit }) as CrfAnnotation | null;
+      if (!a) return a;
       const fix = crfKindPatch(a);
       if (!fix) return a;
       if (fix.anchorId === null) {
@@ -364,6 +407,12 @@ export function CrfAnnotationPanel({
       return;
     }
 
+    const signature = submissionSignature(submissionForms);
+    if (signature === gradedSignatureRef.current) {
+      toast(NO_CHANGES_MESSAGE);
+      return;
+    }
+
     const geometry: Record<string, CrfGeometry> = {};
     for (const { formId, pageEl } of pagesRef.current) {
       geometry[formId] = buildSnapshot(pageEl, formId, store.list(formId)).geometry as CrfGeometry;
@@ -386,6 +435,23 @@ export function CrfAnnotationPanel({
       }
       const data = (await response.json()) as CrfSubmitResponse;
       setResult({ reports: data.reports, overall: data.score });
+      // Pilot study: keep this score and each section's, and ask for feedback once
+      // (from an overall score of 20%).
+      const sectionScores = buildCrfInspectorModel({
+        reports: data.reports,
+        overall: data.score,
+        sections: FREE_CRF_SECTIONS,
+        pageTitles,
+        rules: ruleRefs,
+        fieldNames,
+      }).groups;
+      recordFreeResult({
+        score: data.score,
+        sections: Object.fromEntries(sectionScores.map((g) => [g.id, g.score])),
+      });
+      gradedSignatureRef.current = signature;
+      saveFreeSubmission({ signature, score: data.score, reports: data.reports });
+      if (shouldAutoOpenSurvey(data.score)) setSurveyOpen(true);
     } catch {
       setError(true);
     } finally {
