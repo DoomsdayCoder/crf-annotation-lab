@@ -5,7 +5,6 @@ import { CRF_LAB_PAGES, getCrfLabPage } from "@/lib/crf-lab/pages";
 import { CrfGradeError, gradeLabSubmission } from "@/lib/crf-lab/grade-submission";
 import { parseDraft } from "@/lib/crf-lab/drafts";
 import { FREE_CRF_FORM_IDS, FREE_CRF_SECTIONS, freeSectionOf } from "@/lib/crf-lab/free-crf";
-import { DEMO_FREE_CRF, DEMO_GUIDED_PAGE } from "@/lib/crf-lab/demo";
 import { POST } from "@/app/api/crf/[formId]/grade/route";
 
 function annotation(overrides: Record<string, unknown> = {}) {
@@ -53,13 +52,8 @@ describe("lab scope", () => {
     expect(formIds).toEqual(["F01", "F03", "F08"]);
   });
 
-  it("forms.json holds the guided pages, the ten pages of the free CRF and the hidden demo forms", () => {
-    expect(formsData.forms.map((form) => form.formId)).toEqual([
-      ...formIds,
-      ...FREE_CRF_FORM_IDS,
-      DEMO_GUIDED_PAGE.formId,
-      ...DEMO_FREE_CRF.formIds,
-    ]);
+  it("forms.json holds the guided pages and the ten pages of the free CRF", () => {
+    expect(formsData.forms.map((form) => form.formId)).toEqual([...formIds, ...FREE_CRF_FORM_IDS]);
   });
 
   it("the free CRF's sections cover every page once, in order", () => {

@@ -1,5 +1,5 @@
 import { isValidAnnotation } from "@/lib/crf-trainer/annotate/store.js";
-import { FREE_CRF } from "@/lib/crf-lab/free-crf";
+import { FREE_CRF_FORM_IDS } from "@/lib/crf-lab/free-crf";
 import type { CrfAnnotationsByForm } from "@/lib/types/crf-annotation";
 
 /**
@@ -8,35 +8,28 @@ import type { CrfAnnotationsByForm } from "@/lib/types/crf-annotation";
  * Every read re-validates each entry, so a hand-edited or stale value can't
  * break the workspace.
  */
-export const FREE_DRAFT_KEY = FREE_CRF.draftKey;
+export const FREE_DRAFT_KEY = "crf-lab:annotations:free";
 
-export function loadDraft(
-  key: string = FREE_DRAFT_KEY,
-  formIds: readonly string[] = FREE_CRF.formIds
-): CrfAnnotationsByForm | null {
+export function loadDraft(): CrfAnnotationsByForm | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(key);
+    const raw = window.localStorage.getItem(FREE_DRAFT_KEY);
     if (!raw) return null;
-    return parseDraft(JSON.parse(raw), formIds);
+    return parseDraft(JSON.parse(raw), FREE_CRF_FORM_IDS);
   } catch {
     return null;
   }
 }
 
-export function saveDraft(
-  forms: CrfAnnotationsByForm,
-  key: string = FREE_DRAFT_KEY,
-  formIds: readonly string[] = FREE_CRF.formIds
-): void {
+export function saveDraft(forms: CrfAnnotationsByForm): void {
   if (typeof window === "undefined") return;
   try {
     const kept: CrfAnnotationsByForm = {};
-    for (const formId of formIds) {
+    for (const formId of FREE_CRF_FORM_IDS) {
       if ((forms[formId] ?? []).length > 0) kept[formId] = forms[formId];
     }
-    if (Object.keys(kept).length === 0) window.localStorage.removeItem(key);
-    else window.localStorage.setItem(key, JSON.stringify(kept));
+    if (Object.keys(kept).length === 0) window.localStorage.removeItem(FREE_DRAFT_KEY);
+    else window.localStorage.setItem(FREE_DRAFT_KEY, JSON.stringify(kept));
   } catch {
     // Storage full or blocked (private mode): the workspace keeps working,
     // only the reload-survival is lost.

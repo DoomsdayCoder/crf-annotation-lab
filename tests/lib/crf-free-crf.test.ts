@@ -4,8 +4,6 @@ import rules from "@/lib/crf-grading/data/msg-rules.json";
 import formsData from "@/lib/crf-grading/data/forms.json";
 import { gradeLabSubmission } from "@/lib/crf-lab/grade-submission";
 import { FREE_CRF_FORM_IDS } from "@/lib/crf-lab/free-crf";
-import { DEMO_FREE_CRF, DEMO_GUIDED_PAGE } from "@/lib/crf-lab/demo";
-import { CRF_LAB_PAGES } from "@/lib/crf-lab/pages";
 
 /**
  * The answer key of the free CRF must be solvable: annotating every field
@@ -26,9 +24,6 @@ const DOMAIN_NAMES: Record<string, string> = {
   MH: "Medical History",
   AE: "Adverse Events",
   CM: "Concomitant Medications",
-  EX: "Exposure",
-  DV: "Protocol Deviations",
-  PR: "Procedures",
 };
 
 function factText(f: Fact): string {
@@ -108,33 +103,5 @@ describe("free CRF answer key", () => {
     const p04 = reports.find((r) => r.formId === "P04")!;
     expect(p03.score.overall).toBe(100);
     expect(p04.score.overall).toBeLessThan(40);
-  });
-});
-
-describe("hidden demo forms (for recording the videos)", () => {
-  it("the guided demo scores 100 when each field is annotated as the key says", () => {
-    const id = DEMO_GUIDED_PAGE.formId;
-    const { score, reports } = gradeLabSubmission(id, { forms: { [id]: perfectSubmission(id) }, geometry: {} });
-    expect(reports[0].parseErrors).toEqual([]);
-    expect(reports[0].conventions).toEqual([]);
-    expect(score).toBe(100);
-  });
-
-  it("the free demo scores 100 on both pages when each field is annotated as the key says", () => {
-    const forms = Object.fromEntries(DEMO_FREE_CRF.formIds.map((id) => [id, perfectSubmission(id)]));
-    const { score, reports } = gradeLabSubmission(DEMO_FREE_CRF.id, { forms, geometry: {} });
-    expect(reports.map((r) => r.formId)).toEqual([...DEMO_FREE_CRF.formIds]);
-    for (const r of reports) {
-      expect(r.parseErrors, r.formId).toEqual([]);
-      expect(r.conventions, r.formId).toEqual([]);
-    }
-    expect(score).toBe(100);
-  });
-
-  it("are in none of the real lab's page lists", () => {
-    const realIds = [...CRF_LAB_PAGES.map((p) => p.formId), ...FREE_CRF_FORM_IDS];
-    for (const id of [DEMO_GUIDED_PAGE.formId, ...DEMO_FREE_CRF.formIds]) {
-      expect(realIds).not.toContain(id);
-    }
   });
 });

@@ -62,33 +62,8 @@ export const FREE_CRF_COVER = {
   ],
 };
 
-/** Everything the free workspace needs to show one multi-page CRF. */
-export interface FreeCrfConfig {
-  /** The id the grading endpoint takes for this CRF. */
-  id: string;
-  /** localStorage key of this CRF's draft. */
-  draftKey: string;
-  sections: readonly FreeCrfSection[];
-  formIds: readonly string[];
-  chrome: { header: string; footer: string; total: number };
-  cover: typeof FREE_CRF_COVER;
-}
-
-/** The real free CRF; the workspace uses it unless it is given another config. */
-export const FREE_CRF: FreeCrfConfig = {
-  id: FREE_CRF_ID,
-  draftKey: "crf-lab:annotations:free",
-  sections: FREE_CRF_SECTIONS,
-  formIds: FREE_CRF_FORM_IDS,
-  chrome: FREE_CRF_CHROME,
-  cover: FREE_CRF_COVER,
-};
-
 /** The accordion group a form (or an anchor id such as "P04_HEIGHT") belongs to. */
-export function freeSectionOf(
-  formOrAnchorId: string,
-  sections: readonly FreeCrfSection[] = FREE_CRF_SECTIONS
-): FreeCrfSection | undefined {
+export function freeSectionOf(formOrAnchorId: string): FreeCrfSection | undefined {
   const formId = formOrAnchorId.split("_")[0];
-  return sections.find((s) => s.formIds.includes(formId));
+  return FREE_CRF_SECTIONS.find((s) => s.formIds.includes(formId));
 }

@@ -28,7 +28,14 @@ import { renderCover, renderForm } from "@/lib/crf-trainer/crf/renderer.js";
 import { buildSnapshot, measureAnchors } from "@/lib/crf-trainer/crf/geometry.js";
 import { placementFix } from "@/lib/crf-lab/placement";
 import { loadDraft, saveDraft } from "@/lib/crf-lab/drafts";
-import { FREE_CRF, freeSectionOf, type FreeCrfConfig } from "@/lib/crf-lab/free-crf";
+import {
+  FREE_CRF_CHROME,
+  FREE_CRF_COVER,
+  FREE_CRF_FORM_IDS,
+  FREE_CRF_ID,
+  FREE_CRF_SECTIONS,
+  freeSectionOf,
+} from "@/lib/crf-lab/free-crf";
 import type {
   CrfAnnotation,
   CrfAnnotationStyle,
@@ -68,8 +75,6 @@ export interface CrfAnnotationPanelProps {
   fieldNames: Record<string, string>;
   /** Form id -> heading above that page's rows in the left panel. */
   pageTitles: Record<string, string>;
-  /** Which CRF this is (cover, sections, draft key, grading id). Default: the real free CRF. */
-  crf?: FreeCrfConfig;
 }
 
 /**
@@ -99,7 +104,6 @@ export function CrfAnnotationPanel({
   initialReports,
   fieldNames,
   pageTitles,
-  crf = FREE_CRF,
 }: CrfAnnotationPanelProps) {
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -113,7 +117,6 @@ export function CrfAnnotationPanel({
   // Captured once -- stable identities so the vendor DOM is never remounted
   // by a re-render.
   const [initialForms] = useState(forms);
-  const [config] = useState(crf);
 
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
@@ -134,12 +137,12 @@ export function CrfAnnotationPanel({
       buildCrfInspectorModel({
         reports: result.reports,
         overall: result.overall,
-        sections: config.sections,
+        sections: FREE_CRF_SECTIONS,
         pageTitles,
         rules: ruleRefs,
         fieldNames,
       }),
-    [result, config, pageTitles, ruleRefs, fieldNames]
+    [result, pageTitles, ruleRefs, fieldNames]
   );
   // The field of the selected annotation, and the accordion items that are open.
   const [activeAnchor, setActiveAnchor] = useState<string | null>(null);
@@ -191,7 +194,7 @@ export function CrfAnnotationPanel({
     };
 
     // No database: the draft is restored from (and saved to) localStorage.
-    const initialPrior = loadDraft(config.draftKey, config.formIds);
+    const initialPrior = loadDraft();
     if (initialPrior) {
       try {
         store.importAll({ version: 1, forms: initialPrior });
@@ -202,7 +205,7 @@ export function CrfAnnotationPanel({
 
     // The cover is drawn as a full-size page (gutters included) so it lines up
     // with the annotated pages; it has no form id, so it is never annotated.
-    const cover = renderCover(config.cover)
+    const cover = renderCover(FREE_CRF_COVER)
       .replace("page page--plain", "page")
       .replace(
         '<div class="page__content crf">',
@@ -210,7 +213,7 @@ export function CrfAnnotationPanel({
       )
       .replace(/<\/div><\/article>$/, '</div><div class="page__gutter page__gutter--right" aria-hidden="true"></div></article>');
     viewport.innerHTML =
-      cover + initialForms.map((form) => renderForm(form, config.chrome)).join("");
+      cover + initialForms.map((form) => renderForm(form, FREE_CRF_CHROME)).join("");
 
     let disposed = false;
     let flashTimer: ReturnType<typeof setTimeout> | undefined;
@@ -282,7 +285,7 @@ export function CrfAnnotationPanel({
 
     const unsubscribe = store.subscribe(() => {
       queueFix();
-      saveDraft(store.exportAll().forms as CrfAnnotationsByForm, config.draftKey, config.formIds);
+      saveDraft(store.exportAll().forms as CrfAnnotationsByForm);
     });
 
     const pageEls = Array.from(viewport.querySelectorAll<HTMLElement>(".page[data-form-id]"));
@@ -301,7 +304,7 @@ export function CrfAnnotationPanel({
             // An option's annotation counts for its field's row.
             const field = a?.anchorId ? a.anchorId.split("__")[0] : null;
             setActiveAnchor(field);
-            const section = field ? freeSectionOf(field, config.sections) : undefined;
+            const section = field ? freeSectionOf(field) : undefined;
             if (section) {
               setOpenGroups((open) => (open.includes(section.id) ? open : [...open, section.id]));
             }
@@ -329,7 +332,7 @@ export function CrfAnnotationPanel({
       storeRef.current = null;
       pagesRef.current = [];
     };
-  }, [initialForms, config]);
+  }, [initialForms]);
 
 
   // Component-level toolbar handlers (D-03/D-04). Ref access is legal here
@@ -354,7 +357,7 @@ export function CrfAnnotationPanel({
     if (!store) return;
 
     const allForms = store.exportAll().forms as CrfAnnotationsByForm;
-    const submissionForms = pickLessonForms(allForms, config.formIds);
+    const submissionForms = pickLessonForms(allForms, FREE_CRF_FORM_IDS);
 
     if (isBlankCrfSubmission(submissionForms)) {
       toast(BLANK_WARNING_MESSAGE);
@@ -370,7 +373,7 @@ export function CrfAnnotationPanel({
     setPending(true);
     try {
       const response = await fetchWithTimeout(
-        `/api/crf/${config.id}/grade`,
+        `/api/crf/${FREE_CRF_ID}/grade`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

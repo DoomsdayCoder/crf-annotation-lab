@@ -97,11 +97,6 @@ docs/                           Architecture, data model, decision log
   of its own pages. `tests/lib/crf-free-crf.test.ts` proves the key is solvable (100% on every page).
   Key text the parser can't read is written in a parseable form (the reference PDF's
   `DSTERM = DSDECOD = "..."` and `... when Y` are split into separate boxes / dropped).
-- **Hidden demo forms** (`lib/crf-lab/demo.ts`) exist only to record the tutorial videos:
-  `/demo/guided` (form D01, guided) and `/demo/free` (cover + D02, D03, free; graded as `demo-free`).
-  They reuse the same panels, are linked from nowhere, are in no real page list, and keep their
-  drafts under their own keys (`crf-lab:guided:D01`, `crf-lab:annotations:demo-free`).
-  Their key entries sit in `forms.json` / `answer-key.json` next to the real ones.
 - **Adding a CRF page** is a scope change: ask first. It needs the form in `forms.json`
   (the full 40-form source is in the backup, see `docs/decisions.md`), answer-key entries
   plus `_pageDomains`, and an entry in `lib/crf-lab/pages.ts`. `tests/lib/crf-lab.test.ts`

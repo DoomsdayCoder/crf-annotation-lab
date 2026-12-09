@@ -4,7 +4,6 @@ import { gradeCrfSubmission, overallCrfScore } from "@/lib/crf-grading/grade";
 import { validateCrfSubmission } from "@/lib/crf-grading/submission";
 import { isBlankCrfSubmission } from "@/lib/crf-annotation-submission";
 import { FREE_CRF_FORM_IDS, FREE_CRF_ID } from "@/lib/crf-lab/free-crf";
-import { demoFormIds } from "@/lib/crf-lab/demo";
 import { getCrfLabPage } from "@/lib/crf-lab/pages";
 import type { CrfSubmitResponse } from "@/lib/types/crf-annotation";
 
@@ -27,10 +26,8 @@ export class CrfGradeError extends Error {
 
 export function gradeLabSubmission(formId: string, submission: unknown): CrfSubmitResponse {
   // "free" is the whole multi-page free CRF; any other id is one guided page.
-  // The hidden demo forms (lib/crf-lab/demo.ts) are graded the same way.
-  const demo = demoFormIds(formId);
-  const formIds = demo ?? (formId === FREE_CRF_ID ? FREE_CRF_FORM_IDS : [formId]);
-  if (!demo && formId !== FREE_CRF_ID && !getCrfLabPage(formId)) {
+  const formIds = formId === FREE_CRF_ID ? FREE_CRF_FORM_IDS : [formId];
+  if (formId !== FREE_CRF_ID && !getCrfLabPage(formId)) {
     throw new CrfGradeError("UNKNOWN_PAGE", `Not a lab page: ${formId}`);
   }
 
