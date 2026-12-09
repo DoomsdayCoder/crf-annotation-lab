@@ -136,3 +136,40 @@
 @media (prefers-reduced-motion: reduce) {
   .site-nav::before { transition: none; }
 }
+
+/* "Give feedback": on hover it flips to a cool white (dark theme) or a warm dark (light theme). */
+.site-nav__feedback {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.site-nav__feedback:hover {
+  background: #eef2ff;
+  border-color: #eef2ff;
+  color: #14102b;
+}
+[data-theme="light"] .site-nav__feedback:hover {
+  background: #2b221f;
+  border-color: #2b221f;
+  color: #fff7ec;
+}
+
+/* "What's new": the same gradient as the What's new modal's header, with a soft glow on hover. */
+.site-nav__whatsnew {
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--pop-magenta) 22%, transparent),
+      color-mix(in srgb, var(--pop-orange) 14%, transparent) 60%,
+      transparent
+    ),
+    var(--theme-surface);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.site-nav__whatsnew:hover {
+  border-color: color-mix(in srgb, var(--pop-magenta) 45%, transparent);
+  box-shadow:
+    0 0 14px -2px color-mix(in srgb, var(--pop-magenta) 50%, transparent),
+    0 0 22px -4px color-mix(in srgb, var(--pop-orange) 45%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav__feedback, .site-nav__whatsnew { transition: none; }
+}

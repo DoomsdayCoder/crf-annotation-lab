@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/theme/theme-provider";
 import { FeedbackDialog } from "@/components/study/feedback-dialog";
+import { WhatsNewDialog } from "@/components/site/whats-new-dialog";
 
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
@@ -44,6 +45,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Toaster position="top-center" />
           {/* The feedback survey, opened by a Free submission or the navbar button. */}
           <FeedbackDialog />
+          {/* The "What's new" changelog: opens once per new version, or from the navbar. */}
+          <WhatsNewDialog />
         </ThemeProvider>
       </body>
     </html>

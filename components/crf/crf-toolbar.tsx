@@ -121,6 +121,7 @@ export function CrfToolbar({
             className="h-7 font-normal"
             variant={armedKind === kind ? "default" : "outline"}
             aria-pressed={armedKind === kind}
+            title={kind ? "Annotate (A)" : "Select (V)"}
             onClick={() => onArm(kind)}
           >
             {label}

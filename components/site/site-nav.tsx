@@ -2,9 +2,10 @@
 
 import { useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { DownloadIcon, MessageSquareIcon, MoonIcon, SunIcon } from "lucide-react";
+import { DownloadIcon, MessageSquareIcon, MoonIcon, SparklesIcon, SunIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme/theme-provider";
+import { setChangelogOpen } from "@/lib/crf-lab/changelog";
 import { downloadResults, hasResults, hasSurvey, setSurveyOpen, subscribeStudy } from "@/lib/crf-lab/study";
 import "./site-nav.css";
 
@@ -40,18 +41,34 @@ export function SiteNav({
       </div>
       <div className="site-nav__right">
         {actions}
-        {surveyed && (
-          <Button type="button" variant="outline" size="lg" onClick={() => setSurveyOpen(true)}>
-            <MessageSquareIcon aria-hidden />
-            Give feedback
-          </Button>
-        )}
         {hasScores && (
           <Button type="button" variant="outline" size="lg" onClick={downloadResults}>
             <DownloadIcon aria-hidden />
             Download my results
           </Button>
         )}
+        {surveyed && (
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            className="site-nav__feedback"
+            onClick={() => setSurveyOpen(true)}
+          >
+            <MessageSquareIcon aria-hidden />
+            Give feedback
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="site-nav__whatsnew"
+          onClick={() => setChangelogOpen(true)}
+        >
+          <SparklesIcon aria-hidden />
+          What&apos;s new
+        </Button>
         <button
           type="button"
           role="switch"

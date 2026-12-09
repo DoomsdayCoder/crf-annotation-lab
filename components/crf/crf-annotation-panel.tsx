@@ -25,6 +25,7 @@ import { createStore } from "@/lib/crf-trainer/annotate/store.js";
 import { mountLayer } from "@/lib/crf-trainer/annotate/layer.js";
 import { inferAnchor } from "@/lib/crf-trainer/annotate/anchoring.js";
 import { fitAnnotationBox } from "@/lib/crf-annotation-fit";
+import { crfPasteRect, crfShortcutFor, crfVisibleHeight } from "@/lib/crf-annotation-shortcuts";
 import { renderCover, renderForm } from "@/lib/crf-trainer/crf/renderer.js";
 import { buildSnapshot, measureAnchors } from "@/lib/crf-trainer/crf/geometry.js";
 import { placementFix } from "@/lib/crf-lab/placement";
@@ -335,6 +336,10 @@ export function CrfAnnotationPanel({
     const pages = pageEls.map((pageEl) => ({ formId: pageEl.dataset.formId ?? "", pageEl }));
     pagesRef.current = pages;
 
+    // The selected box, and the one last copied (Ctrl+C), for the shortcuts below.
+    let selected: CrfAnnotation | null = null;
+    let copied: CrfAnnotation | null = null;
+
     for (const { formId, pageEl } of pages) {
       layers.push(
         mountLayer({
@@ -343,6 +348,7 @@ export function CrfAnnotationPanel({
           store,
           toolbar,
           onSelect: (a: CrfAnnotation | null) => {
+            selected = a;
             setHasSelection(!!a);
             // An option's annotation counts for its field's row.
             const field = a?.anchorId ? a.anchorId.split("__")[0] : null;
@@ -358,11 +364,85 @@ export function CrfAnnotationPanel({
       );
     }
 
+    // Keyboard shortcuts (lib/crf-annotation-shortcuts.ts). They never fire while the learner
+    // is typing in a box or using a control. A / V arm Annotate / Select; Ctrl+C copies the
+    // selected box; Ctrl+V pastes it under the mouse, or on the page most in view, linked to the
+    // nearest field there (a domain box links to its page).
+    let pointer = { x: -1, y: -1 };
+    const onPointerMove = (e: PointerEvent) => {
+      pointer = { x: e.clientX, y: e.clientY };
+    };
+    const pasteCopied = (source: CrfAnnotation) => {
+      const hovered = document.elementFromPoint(pointer.x, pointer.y)?.closest(".page[data-form-id]");
+      const view = viewport
+        .closest('[data-slot="scroll-area-viewport"]')
+        ?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
+      let target = pages.find((p) => p.pageEl === hovered);
+      if (!target) {
+        let best = 0;
+        for (const p of pages) {
+          const visible = crfVisibleHeight(p.pageEl.getBoundingClientRect(), view);
+          if (visible > best) {
+            best = visible;
+            target = p;
+          }
+        }
+      }
+      if (!target) return;
+      const box = target.pageEl.getBoundingClientRect();
+      const at = hovered
+        ? { x: pointer.x - box.left, y: pointer.y - box.top }
+        : {
+            x: source.rect.x,
+            y: (Math.max(box.top, view.top) + Math.min(box.bottom, view.bottom)) / 2 - box.top,
+          };
+      const rect = crfPasteRect(source.rect, at, {
+        w: target.pageEl.offsetWidth,
+        h: target.pageEl.offsetHeight,
+      });
+      const isDomain = source.kind === "domain";
+      const anchorId = isDomain
+        ? `${target.formId}_PAGE`
+        : nearestAnchor({ ...source, formId: target.formId, rect });
+      let added: CrfAnnotation | undefined;
+      store.change(() => {
+        added = store.add({
+          ...source,
+          id: undefined,
+          formId: target.formId,
+          rect,
+          anchorId,
+          anchorMethod: isDomain ? "page" : anchorId ? "nearest" : null,
+        });
+      });
+      const index = pages.findIndex((p) => p.pageEl === target.pageEl);
+      if (added) layers[index]?.select(added.id);
+    };
+    const onShortcut = (e: KeyboardEvent) => {
+      const action = crfShortcutFor(e);
+      if (!action) return;
+      if (action === "annotate" || action === "select") {
+        toolbar.setArmed(action === "annotate" ? "variable" : "", true);
+        e.preventDefault();
+      } else if (action === "copy") {
+        if (!selected || window.getSelection()?.toString()) return;
+        copied = structuredClone(selected);
+        e.preventDefault();
+      } else if (copied && !e.repeat) {
+        pasteCopied(structuredClone(copied));
+        e.preventDefault();
+      }
+    };
+    document.addEventListener("pointermove", onPointerMove);
+    document.addEventListener("keydown", onShortcut);
+
     // A draft saved before this rule existed may still have boxes in a margin.
     queueFix();
 
     return () => {
       disposed = true;
+      document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("keydown", onShortcut);
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("pointerup", onPointerUp);
       document.removeEventListener("pointercancel", onPointerUp);
